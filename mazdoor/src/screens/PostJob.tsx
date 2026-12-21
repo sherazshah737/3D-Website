@@ -5,6 +5,7 @@ import { LatLng } from '../data/geo';
 import { SKILLS, SkillId, skillById, skillName } from '../data/skills';
 import { jobText } from '../data/jobText';
 import { useT } from '../i18n';
+import { Icon } from '../components/Icon';
 import { Job, Profile, Worker, addJob, deleteJob, getJobs, getWorkers } from '../data/store';
 import { useFocusData } from '../hooks/useFocusData';
 import { callNumber } from '../components/contact';
@@ -56,7 +57,7 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
         <Text style={styles.label}>{t.jobSkill}</Text>
         <View style={styles.wrap}>
           {SKILLS.map((s) => (
-            <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+            <Chip key={s.id} icon={s.icon} label={skillName(s.id, lang)} active={skill === s.id} onPress={() => setSkill(s.id)} />
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -75,9 +76,12 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
           const accepted = workers.filter((w) => j.acceptedBy?.includes(w.id));
           return (
             <Card key={j.id} style={{ marginBottom: 10 }}>
-              <Text style={styles.jobTitle}>
-                {skillById(j.skill).icon} {jobText(j, lang).title}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={styles.jobIcon}>
+                  <Icon name={skillById(j.skill).icon} size={20} strokeWidth={1.8} />
+                </View>
+                <Text style={[styles.jobTitle, { flex: 1 }]}>{jobText(j, lang).title}</Text>
+              </View>
               <Text style={styles.sub}>
                 {t.people(j.workersNeeded)} · Rs {j.budgetPerDay.toLocaleString()}{t.perDay}
               </Text>
@@ -89,7 +93,7 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
                   <Text style={{ flex: 1, color: colors.text }}>
                     {w.name} · Rs {w.dailyRate}
                   </Text>
-                  <Button title="📞" variant="green" onPress={() => callNumber(w.phone)} style={{ paddingVertical: 6 }} />
+                  <Button title="" icon="phone" variant="soft" onPress={() => callNumber(w.phone)} style={{ paddingVertical: 6 }} />
                 </View>
               ))}
               <Button
@@ -117,5 +121,6 @@ const styles = StyleSheet.create({
   label: { fontWeight: '700', color: colors.text, marginBottom: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
   jobTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
+  jobIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
   acceptRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
 });

@@ -1,9 +1,7 @@
-import { Feather } from '@expo/vector-icons';
+import { Icon, IconName } from './Icon';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { colors, radius, shadow } from '../theme';
-
-type IconName = React.ComponentProps<typeof Feather>['name'];
 
 export function Button({
   title,
@@ -41,15 +39,16 @@ export function Button({
         style,
       ]}
     >
-      {icon && <Feather name={icon} size={17} color={fg} />}
+      {icon && <Icon name={icon} size={18} color={fg} />}
       {!!title && <Text style={[styles.btnText, { color: fg }]}>{title}</Text>}
     </Pressable>
   );
 }
 
-export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+export function Chip({ label, active, onPress, icon }: { label: string; active?: boolean; onPress: () => void; icon?: IconName }) {
   return (
     <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
+      {icon && <Icon name={icon} size={15} color={active ? '#fff' : colors.text} />}
       <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
     </Pressable>
   );
@@ -80,16 +79,32 @@ export function Card({ children, style }: { children: React.ReactNode; style?: V
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-/** Small rounded label, e.g. "📍 Lahore ⌄" or "● 3 min away". */
-export function Pill({ icon, label, onPress, dot }: { icon?: IconName; label: string; onPress?: () => void; dot?: boolean }) {
+/** Small rounded label, e.g. location with a chevron, or a green dot + "3 min away". */
+export function Pill({ icon, label, onPress, dot, chevron }: { icon?: IconName; label: string; onPress?: () => void; dot?: boolean; chevron?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={styles.pill}>
       {dot && <View style={styles.dot} />}
-      {icon && <Feather name={icon} size={14} color={colors.text} />}
+      {icon && <Icon name={icon} size={14} color={colors.text} />}
       <Text style={styles.pillText} numberOfLines={1}>
         {label}
       </Text>
+      {chevron && <Icon name="chevron-down" size={14} color={colors.text} />}
     </Pressable>
+  );
+}
+
+/** Small coloured status dot. */
+export function Dot({ color = colors.green, size = 8 }: { color?: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+}
+
+/** One line of small grey text with a leading icon. */
+export function IconText({ icon, children, color = colors.muted }: { icon: IconName; children: React.ReactNode; color?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      <Icon name={icon} size={14} color={color} />
+      <Text style={{ color, fontSize: 13 }}>{children}</Text>
+    </View>
   );
 }
 
@@ -131,6 +146,9 @@ const styles = StyleSheet.create({
   },
   btnText: { fontWeight: '700', fontSize: 16 },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: radius.pill,

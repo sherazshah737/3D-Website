@@ -8,7 +8,7 @@ import LangToggle from '../components/LangToggle';
 import { useT } from '../i18n';
 import { cleanPhoneInput, isValidPkMobile } from '../data/phone';
 import { Profile, Role, saveProfile, uid, upsertWorker } from '../data/store';
-import { Feather } from '@expo/vector-icons';
+import { Icon, IconName } from '../components/Icon';
 import { colors, radius, shadow } from '../theme';
 
 export default function Onboarding({ coords, onDone }: { coords: LatLng | null; onDone: (p: Profile) => void }) {
@@ -61,13 +61,13 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
           <Text style={styles.heroTitle}>{t.heroTitle}</Text>
           <Text style={styles.tag}>{t.appTagline}</Text>
           <View style={styles.safety}>
-            <Feather name="shield" size={20} color={colors.text} />
+            <Icon name="shield-check" size={22} />
             <Text style={styles.safetyText}>{t.heroBadge}</Text>
           </View>
         </View>
         <View style={{ padding: 24, gap: 12 }}>
-          <RoleCard emoji="🏠" tint={colors.yellow} title={t.roleCustomer} sub={t.roleCustomerSub} onPress={() => setRole('customer')} />
-          <RoleCard emoji="🔨" tint={colors.greenSoft} title={t.roleWorker} sub={t.roleWorkerSub} onPress={() => setRole('worker')} />
+          <RoleCard icon="house" tint={colors.yellow} title={t.roleCustomer} sub={t.roleCustomerSub} onPress={() => setRole('customer')} />
+          <RoleCard icon="hard-hat" tint={colors.greenSoft} title={t.roleWorker} sub={t.roleWorkerSub} onPress={() => setRole('worker')} />
         </View>
       </SafeAreaView>
     );
@@ -95,7 +95,7 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
               <Text style={styles.label}>{t.yourSkill}</Text>
               <View style={styles.wrap}>
                 {SKILLS.map((s) => (
-                  <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+                  <Chip key={s.id} icon={s.icon} label={skillName(s.id, lang)} active={skill === s.id} onPress={() => setSkill(s.id)} />
                 ))}
               </View>
               <Field label={t.dailyRate} value={rate} onChangeText={setRate} keyboardType="number-pad" />
@@ -109,17 +109,17 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
   );
 }
 
-function RoleCard({ emoji, tint, title, sub, onPress }: { emoji: string; tint: string; title: string; sub: string; onPress: () => void }) {
+function RoleCard({ icon, tint, title, sub, onPress }: { icon: IconName; tint: string; title: string; sub: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.roleCard, pressed && { opacity: 0.85 }]}>
       <View style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 28 }}>{emoji}</Text>
+        <Icon name={icon} size={26} strokeWidth={1.8} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.roleTitle}>{title}</Text>
         <Text style={styles.roleSub}>{sub}</Text>
       </View>
-      <Feather name="arrow-up-right" size={20} color={colors.text} />
+      <Icon name="arrow-up-right" size={20} />
     </Pressable>
   );
 }

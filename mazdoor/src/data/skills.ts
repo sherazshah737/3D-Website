@@ -1,3 +1,5 @@
+import type { IconName } from '../components/Icon';
+
 export type SkillId =
   | 'labour'
   | 'mason'
@@ -9,16 +11,16 @@ export type SkillId =
   | 'tile'
   | 'steel';
 
-export const SKILLS: { id: SkillId; label: string; roman: string; urdu: string; icon: string }[] = [
-  { id: 'labour', label: 'Labourer', roman: 'Mazdoor', urdu: 'مزدور', icon: '👷' },
-  { id: 'mason', label: 'Mason', roman: 'Mistri', urdu: 'مستری', icon: '🧱' },
-  { id: 'electrician', label: 'Electrician', roman: 'Bijli wala', urdu: 'بجلی والا', icon: '⚡' },
-  { id: 'plumber', label: 'Plumber', roman: 'Plumber', urdu: 'پلمبر', icon: '🚰' },
-  { id: 'painter', label: 'Painter', roman: 'Rang saaz', urdu: 'رنگ ساز', icon: '🎨' },
-  { id: 'carpenter', label: 'Carpenter', roman: 'Tarkhan', urdu: 'ترکھان', icon: '🪚' },
-  { id: 'welder', label: 'Welder', roman: 'Welder', urdu: 'ویلڈر', icon: '🔥' },
-  { id: 'tile', label: 'Tile Fixer', roman: 'Tile wala', urdu: 'ٹائل والا', icon: '🔲' },
-  { id: 'steel', label: 'Steel Fixer', roman: 'Sariya wala', urdu: 'سریا والا', icon: '🏗️' },
+export const SKILLS: { id: SkillId; label: string; roman: string; urdu: string; icon: IconName }[] = [
+  { id: 'labour', label: 'Labourer', roman: 'Mazdoor', urdu: 'مزدور', icon: 'hard-hat' },
+  { id: 'mason', label: 'Mason', roman: 'Mistri', urdu: 'مستری', icon: 'brick-wall' },
+  { id: 'electrician', label: 'Electrician', roman: 'Bijli wala', urdu: 'بجلی والا', icon: 'zap' },
+  { id: 'plumber', label: 'Plumber', roman: 'Plumber', urdu: 'پلمبر', icon: 'wrench' },
+  { id: 'painter', label: 'Painter', roman: 'Rang saaz', urdu: 'رنگ ساز', icon: 'paint-roller' },
+  { id: 'carpenter', label: 'Carpenter', roman: 'Tarkhan', urdu: 'ترکھان', icon: 'hammer' },
+  { id: 'welder', label: 'Welder', roman: 'Welder', urdu: 'ویلڈر', icon: 'flame' },
+  { id: 'tile', label: 'Tile Fixer', roman: 'Tile wala', urdu: 'ٹائل والا', icon: 'grid-3x3' },
+  { id: 'steel', label: 'Steel Fixer', roman: 'Sariya wala', urdu: 'سریا والا', icon: 'construction' },
 ];
 
 export const skillById = (id: SkillId) => SKILLS.find((s) => s.id === id) ?? SKILLS[0];

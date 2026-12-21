@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { Button, Card, Field } from '../components/ui';
+import { Button, Card, Dot, Field, IconText } from '../components/ui';
+import { Icon } from '../components/Icon';
 import WorkVideo from '../components/WorkVideo';
 import { deleteWorkVideo, pickWorkVideo } from '../data/video';
 import { LatLng } from '../data/geo';
@@ -46,32 +47,41 @@ export default function ProfileScreen({
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, gap: 14 }}>
       <Text style={styles.h1}>{t.profile}</Text>
       <Card>
-        <Text style={[styles.name, { marginBottom: 10 }]}>🌐 {t.language}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+          <Icon name="globe" size={18} />
+          <Text style={styles.name}>{t.language}</Text>
+        </View>
         <LangToggle />
       </Card>
       <Card>
         <Text style={styles.name}>{profile.name}</Text>
-        <Text style={styles.meta}>📱 {profile.phone}</Text>
-        <Text style={styles.meta}>{profile.role === 'worker' ? t.workerAccount : t.customerAccount}</Text>
-        <Text style={styles.meta}>📍 {place}</Text>
+        <View style={{ marginTop: 6, gap: 5 }}>
+          <IconText icon="smartphone">{profile.phone}</IconText>
+        <IconText icon={profile.role === 'worker' ? 'hard-hat' : 'house'}>{profile.role === 'worker' ? t.workerAccount : t.customerAccount}</IconText>
+        <IconText icon="map-pin">{place}</IconText>
+        </View>
       </Card>
 
       {me && (
         <Card>
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{me.available ? t.online : t.offline}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Dot color={me.available ? colors.green : colors.red} size={10} />
+                <Text style={styles.name}>{me.available ? t.online : t.offline}</Text>
+              </View>
               <Text style={styles.meta}>{t.onlineHint}</Text>
             </View>
             <Switch value={me.available} onValueChange={(v) => save({ available: v })} trackColor={{ true: colors.green }} />
           </View>
-          <Text style={[styles.meta, { marginVertical: 12 }]}>
-            {skillById(me.skill).icon} {t.skillLine(skillName(me.skill, lang), me.experienceYears)}
-          </Text>
+          <View style={{ marginVertical: 12 }}>
+            <IconText icon={skillById(me.skill).icon}>{t.skillLine(skillName(me.skill, lang), me.experienceYears)}</IconText>
+          </View>
           <Field label={t.dailyRate} value={rate} onChangeText={setRate} keyboardType="number-pad" />
           <Button title={t.saveRate} variant="dark" onPress={() => save({ dailyRate: Number(rate) || me.dailyRate }).then(() => Alert.alert(t.saved))} />
           <Button
             title={t.updateLocation}
+            icon="map-pin"
             variant="outline"
             style={{ marginTop: 10 }}
             onPress={async () => {
@@ -85,7 +95,10 @@ export default function ProfileScreen({
 
       {me && (
         <Card>
-          <Text style={styles.name}>{t.workVideo}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="video" size={18} />
+            <Text style={styles.name}>{t.workVideo}</Text>
+          </View>
           <Text style={[styles.meta, { marginBottom: 12 }]}>
             {t.workVideoHint}
           </Text>
@@ -93,6 +106,7 @@ export default function ProfileScreen({
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
             <Button
               title={t.record}
+              icon="camera"
               variant="dark"
               style={{ flex: 1 }}
               onPress={async () => {
@@ -102,6 +116,7 @@ export default function ProfileScreen({
             />
             <Button
               title={t.fromGallery}
+              icon="image"
               variant="outline"
               style={{ flex: 1 }}
               onPress={async () => {
@@ -113,6 +128,7 @@ export default function ProfileScreen({
           {!!me.video && (
             <Button
               title={t.removeVideo}
+              icon="trash"
               variant="outline"
               style={{ marginTop: 10, paddingVertical: 8, borderColor: colors.red }}
               onPress={() =>
@@ -133,6 +149,7 @@ export default function ProfileScreen({
 
       <Button
         title={t.logout}
+        icon="log-out"
         variant="outline"
         onPress={() =>
           Alert.alert(t.logoutQ, '', [

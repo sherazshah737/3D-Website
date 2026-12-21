@@ -1,10 +1,10 @@
-import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SafeMap from '../components/SafeMap';
 import WorkVideo from '../components/WorkVideo';
-import { Avatar, Button, Pill, SectionHeader } from '../components/ui';
+import { Avatar, Button, Dot, Pill, SectionHeader } from '../components/ui';
+import { Icon, IconName } from '../components/Icon';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
 import { RADIUS_OPTIONS, SKILLS, SkillId, skillById, skillName } from '../data/skills';
@@ -58,13 +58,13 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
       {/* Brand + location */}
       <View style={styles.topRow}>
         <Text style={styles.brand}>Mazdoor</Text>
-        <Pill icon="navigation" label={`${place || t.location}  ⌄`} />
+        <Pill icon="navigation" label={place || t.location} chevron />
       </View>
       <Text style={styles.title}>{t.homeTitle}</Text>
 
       {/* Search */}
       <View style={styles.search}>
-        <Feather name="search" size={19} color={colors.text} />
+        <Icon name="search" size={20} />
         <TextInput
           value={query}
           onChangeText={setQuery}
@@ -74,15 +74,15 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
           returnKeyType="search"
         />
         <Pressable onPress={() => setOnlyAvailable((v) => !v)} style={styles.nowPill}>
-          <Feather name="clock" size={14} color={colors.text} />
+          <Icon name="clock" size={15} />
           <Text style={styles.nowText}>{onlyAvailable ? t.nowOnly : t.anyone}</Text>
-          <Feather name="chevron-down" size={14} color={colors.text} />
+          <Icon name="chevron-down" size={15} />
         </Pressable>
       </View>
 
       {/* Skill tiles */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
-        <SkillTile icon="🧰" label={t.all} active={skill === 'all'} onPress={() => setSkill('all')} />
+        <SkillTile icon="layout-grid" label={t.all} active={skill === 'all'} onPress={() => setSkill('all')} />
         {SKILLS.map((s) => (
           <SkillTile key={s.id} icon={s.icon} label={skillName(s.id, lang)} active={skill === s.id} onPress={() => setSkill(s.id)} />
         ))}
@@ -102,7 +102,7 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
       <View style={{ paddingHorizontal: 20, marginTop: 22 }}>
         <SectionHeader
           title={t.nearbyWorkers}
-          right={nearest !== null ? <Text style={styles.away}><Text style={{ color: colors.green }}>● </Text>{t.away(formatKm(nearest))}</Text> : undefined}
+          right={nearest !== null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Dot /><Text style={styles.away}>{t.away(formatKm(nearest))}</Text></View> : undefined}
         />
         <View style={styles.mapCard}>
           <SafeMap center={coords} radiusKm={radiusKm} workers={rows} onSelect={(w) => setSelectedId(w.id)} />
@@ -165,15 +165,17 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
   );
 }
 
-function SkillTile({ icon, label, active, onPress }: { icon: string; label: string; active: boolean; onPress: () => void }) {
+function SkillTile({ icon, label, active, onPress }: { icon: IconName; label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.tile, active && styles.tileActive]}>
-      <Text style={{ fontSize: 30 }}>{icon}</Text>
+      <View style={[styles.tileIcon, active && { backgroundColor: 'rgba(255,255,255,0.6)' }]}>
+        <Icon name={icon} size={24} strokeWidth={1.8} />
+      </View>
       <View style={styles.tileBottom}>
         <Text style={styles.tileLabel} numberOfLines={1}>
           {label}
         </Text>
-        <Feather name="arrow-up-right" size={15} color={colors.text} />
+        <Icon name="arrow-up-right" size={16} />
       </View>
     </Pressable>
   );
@@ -186,7 +188,7 @@ function WorkerRow({ w, active, onPress }: { w: Row; active: boolean; onPress: (
       <View>
         <Avatar name={w.name} size={50} />
         <View style={styles.rowIcon}>
-          <Text style={{ fontSize: 13 }}>{skillById(w.skill).icon}</Text>
+          <Icon name={skillById(w.skill).icon} size={13} />
         </View>
       </View>
       <View style={{ flex: 1 }}>
@@ -196,10 +198,18 @@ function WorkerRow({ w, active, onPress }: { w: Row; active: boolean; onPress: (
         <Text style={styles.meta} numberOfLines={1}>
           {skillName(w.skill, lang)} · {t.away(formatKm(w.distance))}
         </Text>
-        <Text style={[styles.meta, { marginTop: 2 }]} numberOfLines={1}>
-          ★ {w.rating.toFixed(1)}  ·  <Text style={{ color: w.available ? colors.green : colors.red }}>●</Text> {w.available ? t.available : t.busy}
-          {w.video ? `  ·  ${t.video}` : ''}
-        </Text>
+        <View style={styles.metaRow}>
+          <Icon name="star" size={13} color={colors.text} fill={colors.text} />
+          <Text style={styles.metaInline}>{w.rating.toFixed(1)}</Text>
+          <Dot color={w.available ? colors.green : colors.red} size={7} />
+          <Text style={styles.metaInline}>{w.available ? t.available : t.busy}</Text>
+          {!!w.video && (
+            <>
+              <Icon name="video" size={14} color={colors.muted} />
+              <Text style={styles.metaInline}>{t.video}</Text>
+            </>
+          )}
+        </View>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Text style={styles.price}>Rs {w.dailyRate.toLocaleString()}</Text>
@@ -225,7 +235,7 @@ function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
 
           {/* Highlight card */}
           <View style={styles.meetCard}>
-            <Feather name="map-pin" size={20} color={colors.text} />
+            <Icon name="map-pin" size={22} />
             <View style={{ flex: 1 }}>
               <Text style={styles.meetTitle}>
                 Rs {w.dailyRate.toLocaleString()} {t.perDay}
@@ -241,10 +251,15 @@ function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
             <Avatar name={w.name} size={72} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.name, { fontSize: 18 }]}>{w.name}</Text>
-              <Text style={styles.meta}>★ {w.rating.toFixed(1)}</Text>
+              <View style={styles.metaRow}>
+                <Icon name="star" size={14} color={colors.text} fill={colors.text} />
+                <Text style={styles.metaInline}>{w.rating.toFixed(1)}</Text>
+              </View>
             </View>
             <View style={{ alignItems: 'center' }}>
-              <Text style={{ fontSize: 36 }}>{s.icon}</Text>
+              <View style={styles.skillBadge}>
+                <Icon name={s.icon} size={28} strokeWidth={1.8} />
+              </View>
               <View style={styles.plate}>
                 <Text style={styles.plateText}>
                   {skillName(w.skill, lang)} • {s.urdu}
@@ -253,7 +268,10 @@ function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
             </View>
           </View>
 
-          <Text style={[styles.h2, { fontSize: 16, marginBottom: 8 }]}>{t.atWork}</Text>
+          <View style={[styles.metaRow, { marginBottom: 8 }]}>
+            <Icon name="video" size={18} />
+            <Text style={[styles.h2, { fontSize: 16 }]}>{t.atWork}</Text>
+          </View>
           <WorkVideo source={w.video} />
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
@@ -271,7 +289,7 @@ function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
             <View style={styles.square} />
             <Text style={[styles.name, { flex: 1, fontSize: 15 }]}>{t.directionsTo(w.name.split(' ')[0])}</Text>
             <Text style={styles.meta}>{formatKm(w.distance)}</Text>
-            <Feather name="chevron-right" size={18} color={colors.muted} />
+            <Icon name="chevron-right" size={18} color={colors.muted} />
           </Pressable>
 
           <Pressable onPress={onClose} style={{ alignItems: 'center', paddingVertical: 14 }}>
@@ -320,6 +338,10 @@ export const styles = StyleSheet.create({
   nowText: { fontWeight: '600', fontSize: 13, color: colors.text },
   tile: { width: 112, height: 116, borderRadius: R.lg, backgroundColor: colors.card, padding: 12, justifyContent: 'space-between', ...shadow },
   tileActive: { backgroundColor: colors.yellow },
+  tileIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
+  metaInline: { color: colors.muted, fontSize: 13, marginRight: 4 },
+  skillBadge: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
   tileBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   tileLabel: { fontWeight: '700', color: colors.text, fontSize: 14, flexShrink: 1 },
   distanceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20, paddingTop: 16 },

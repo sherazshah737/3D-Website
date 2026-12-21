@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, Chip, ChipRow, Pill } from '../components/ui';
+import { Button, Card, Chip, ChipRow, IconText, Pill } from '../components/ui';
+import { Icon } from '../components/Icon';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
 import { RADIUS_OPTIONS, SKILLS, SkillId, skillById, skillName } from '../data/skills';
@@ -52,7 +53,7 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={fw.topRow}>
         <Text style={fw.brand}>Mazdoor</Text>
-        <Pill icon="navigation" label={`${place || t.location}  ⌄`} />
+        <Pill icon="navigation" label={place || t.location} chevron />
       </View>
       <View style={[fw.header, { paddingTop: 14 }]}>
         <Text style={fw.h1}>{t.nearbyJobs}</Text>
@@ -66,7 +67,7 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
       <ChipRow>
         <Chip label={t.all} active={skill === 'all'} onPress={() => setSkill('all')} />
         {SKILLS.map((s) => (
-          <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+          <Chip key={s.id} icon={s.icon} label={skillName(s.id, lang)} active={skill === s.id} onPress={() => setSkill(s.id)} />
         ))}
       </ChipRow>
 
@@ -101,19 +102,25 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
           return (
             <Card>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                <Text style={[fw.name, { flex: 1 }]}>
-                  {skillById(j.skill).icon} {text.title}
-                </Text>
+                <View style={styles.jobIcon}>
+                  <Icon name={skillById(j.skill).icon} size={20} strokeWidth={1.8} />
+                </View>
+                <Text style={[fw.name, { flex: 1, alignSelf: 'center' }]}>{text.title}</Text>
                 <Text style={fw.rate}>Rs {j.budgetPerDay.toLocaleString()}</Text>
               </View>
               {!!text.description && <Text style={[fw.meta, { marginTop: 4 }]}>{text.description}</Text>}
-              <Text style={[fw.meta, { marginTop: 6 }]}>
-                📍 {formatKm(j.distance)} · 👥 {t.people(j.workersNeeded)} · 🕒 {timeAgo(j.createdAt, t)}
-              </Text>
-              <Text style={fw.meta}>👤 {j.customerName}{j.isMine ? t.you : ''}</Text>
+              <View style={styles.metaWrap}>
+                <IconText icon="map-pin">{formatKm(j.distance)}</IconText>
+                <IconText icon="users">{t.people(j.workersNeeded)}</IconText>
+                <IconText icon="clock">{timeAgo(j.createdAt, t)}</IconText>
+              </View>
+              <View style={{ marginTop: 6 }}>
+                <IconText icon="user">{j.customerName}{j.isMine ? t.you : ''}</IconText>
+              </View>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
                 <Button
                   title={accepted ? t.accepted : t.accept}
+                  icon={accepted ? 'check' : undefined}
                   variant={accepted ? 'green' : 'primary'}
                   style={{ flex: 1.4, paddingVertical: 10 }}
                   onPress={async () => {
@@ -141,4 +148,6 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
 
 const styles = StyleSheet.create({
   icon: { paddingVertical: 10, paddingHorizontal: 14 },
+  jobIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
+  metaWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 10 },
 });

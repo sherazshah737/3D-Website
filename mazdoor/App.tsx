@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { Feather } from '@expo/vector-icons';
+import { Icon, IconName } from './src/components/Icon';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Profile, ensureSeeded, getProfile, getWorkers, upsertWorker } from './src/data/store';
@@ -73,14 +73,14 @@ function Root() {
   }
 
   const isWorker = profile.role === 'worker';
-  const tabs: { id: Tab; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = isWorker
+  const tabs: { id: Tab; label: string; icon: IconName }[] = isWorker
     ? [
         { id: 'home', label: t.tabJobs, icon: 'briefcase' },
         { id: 'profile', label: t.tabProfile, icon: 'user' },
       ]
     : [
-        { id: 'home', label: t.tabWorkers, icon: 'home' },
-        { id: 'post', label: t.tabPost, icon: 'plus-square' },
+        { id: 'home', label: t.tabWorkers, icon: 'house' },
+        { id: 'post', label: t.tabPost, icon: 'square-plus' },
         { id: 'profile', label: t.tabProfile, icon: 'user' },
       ];
 
@@ -113,7 +113,7 @@ function Root() {
         {tabs.map((t) => (
           <Pressable key={t.id} style={styles.tab} onPress={() => setTab(t.id)}>
             <View style={[styles.tabInner, tab === t.id && styles.tabActive]}>
-              <Feather name={t.icon} size={21} color={tab === t.id ? colors.primaryDark : colors.muted} />
+              <Icon name={t.icon} size={22} color={tab === t.id ? colors.primaryDark : colors.muted} />
               <Text style={[styles.tabLabel, tab === t.id && { color: colors.primaryDark }]}>{t.label}</Text>
             </View>
           </Pressable>

@@ -43,3 +43,8 @@ sirf `src/data/store.ts` ki functions badalni hongi.
   iPhone par `AIRMap` dhoondta hai aur "View config not found for component 'AIRMap'" crash deta hai.
 - Expo Snack 1.29.11 ko build nahi kar pata, is liye Snack link mein asli map ki jagah **radar view** hai.
 - Agar kisi wajah se native map load na ho, app crash nahi hoti: `SafeMap` khud radar view dikha deta hai.
+
+## Icons
+Saare icons SVG hain (`src/components/Icon.tsx`, `react-native-svg` se). Shapes [Lucide](https://lucide.dev) se li gayi hain
+(ISC License, Copyright (c) Lucide Icons and Contributors). Snack link mein `react-native-svg` 15.15.5 use hota hai kyun ke
+Snack 15.16.x build nahi kar pata; dono ke native components ek jaise hain.

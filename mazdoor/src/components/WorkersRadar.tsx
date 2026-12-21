@@ -4,6 +4,7 @@ import { LatLng } from '../data/geo';
 import { skillById } from '../data/skills';
 import type { Row } from '../screens/FindWorkers';
 import { colors } from '../theme';
+import { Icon } from './Icon';
 import { useT } from '../i18n';
 
 type Props = { center: LatLng; radiusKm: number; workers: Row[]; onSelect: (w: Row) => void };
@@ -84,7 +85,7 @@ export default function WorkersRadar({ center, radiusKm, workers, onSelect }: Pr
                 elevation: 3,
               }}
             >
-              <Text style={{ fontSize: 16 }}>{skillById(w.skill).icon}</Text>
+              <Icon name={skillById(w.skill).icon} size={17} />
             </Pressable>
           );
         })}

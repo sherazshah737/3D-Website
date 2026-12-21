@@ -5,6 +5,7 @@ import { LatLng } from '../data/geo';
 import { skillById } from '../data/skills';
 import type { Row } from '../screens/FindWorkers';
 import { colors } from '../theme';
+import { Icon } from './Icon';
 
 type Props = { center: LatLng; radiusKm: number; workers: Row[]; onSelect: (w: Row) => void };
 
@@ -22,7 +23,7 @@ export default function WorkersMap({ center, radiusKm, workers, onSelect }: Prop
       {workers.map((w) => (
         <Marker key={w.id} coordinate={w.location} onPress={() => onSelect(w)}>
           <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 5, borderWidth: 2, borderColor: colors.primary }}>
-            <Text style={{ fontSize: 18 }}>{skillById(w.skill).icon}</Text>
+            <Icon name={skillById(w.skill).icon} size={18} />
           </View>
         </Marker>
       ))}
