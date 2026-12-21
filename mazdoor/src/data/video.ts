@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
+import { tNow } from '../i18n';
 
 const DIR = 'work-videos/';
 const MAX_SECONDS = 60;
@@ -16,7 +17,8 @@ export async function pickWorkVideo(source: 'camera' | 'library'): Promise<strin
       ? await ImagePicker.requestCameraPermissionsAsync()
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
-    Alert.alert('Ijazat nahi mili', source === 'camera' ? 'Camera ki ijazat Settings mein dein.' : 'Photos ki ijazat Settings mein dein.');
+    const t = tNow();
+    Alert.alert(t.noPermission, source === 'camera' ? t.cameraPerm : t.photosPerm);
     return null;
   }
   const options: ImagePicker.ImagePickerOptions = {
@@ -30,7 +32,7 @@ export async function pickWorkVideo(source: 'camera' | 'library'): Promise<strin
 
   const asset = res.assets[0];
   if (asset.duration && asset.duration / 1000 > MAX_SECONDS + 1) {
-    Alert.alert('Video lambi hai', `Zyada se zyada ${MAX_SECONDS} second ki video lagayein.`);
+    Alert.alert(tNow().videoTooLong, tNow().videoMax(MAX_SECONDS));
     return null;
   }
   const base = FileSystem.documentDirectory;

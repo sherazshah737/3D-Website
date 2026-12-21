@@ -20,6 +20,9 @@ Uber jaisi app, lekin construction ke mazdooron ke liye. Expo (React Native) par
 - Online / Busy toggle, rate update
 - Kaam karte hue video (1 minute tak) — camera se record ya gallery se; customer ko profile mein nazar aati hai
 
+## Language
+App English aur Roman Urdu dono mein hai (default English). Pehli screen ya Profile mein switch karein.
+
 ## iPhone par test karein
 1. iPhone par App Store se **Expo Go** install karein.
 2. Apne computer par:

@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_LOCATION, LatLng } from '../data/geo';
+import { tNow } from '../i18n';
 
 type State = {
   coords: LatLng | null;
@@ -18,7 +19,7 @@ export function useLocation() {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setState({ coords: DEFAULT_LOCATION, place: 'Lahore (default)', denied: true, loading: false });
+        setState({ coords: DEFAULT_LOCATION, place: tNow().locationDefault, denied: true, loading: false });
         return;
       }
       const last = await Location.getLastKnownPositionAsync();
@@ -32,11 +33,11 @@ export function useLocation() {
         const [addr] = await Location.reverseGeocodeAsync(coords);
         if (addr) place = [addr.district ?? addr.street, addr.city].filter(Boolean).join(', ');
       } catch {}
-      setState({ coords, place: place || 'Aap ki location', denied: false, loading: false });
+      setState({ coords, place: place || tNow().yourLocation, denied: false, loading: false });
     } catch {
       setState((s) => ({
         coords: s.coords ?? DEFAULT_LOCATION,
-        place: s.place || 'Lahore (default)',
+        place: s.place || tNow().locationDefault,
         denied: false,
         loading: false,
       }));

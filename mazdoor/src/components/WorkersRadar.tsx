@@ -4,6 +4,7 @@ import { LatLng } from '../data/geo';
 import { skillById } from '../data/skills';
 import type { Row } from '../screens/FindWorkers';
 import { colors } from '../theme';
+import { useT } from '../i18n';
 
 type Props = { center: LatLng; radiusKm: number; workers: Row[]; onSelect: (w: Row) => void };
 
@@ -13,6 +14,7 @@ type Props = { center: LatLng; radiusKm: number; workers: Row[]; onSelect: (w: R
  */
 export default function WorkersRadar({ center, radiusKm, workers, onSelect }: Props) {
   const [size, setSize] = useState(0);
+  const { t } = useT();
   const r = size / 2 - 22;
   const kmPerDegLon = 111 * Math.cos((center.latitude * Math.PI) / 180);
 
@@ -66,7 +68,7 @@ export default function WorkersRadar({ center, radiusKm, workers, onSelect }: Pr
         <Text style={{ position: 'absolute', top: 0, fontWeight: '800', color: colors.muted }}>N ↑</Text>
       </View>
       <Text style={{ color: colors.muted, marginTop: 8 }}>
-        🔵 Aap · Bahar wala gol daira = {radiusKm} km · Mazdoor par tap karein
+        {t.radarHint(radiusKm)}
       </Text>
     </View>
   );

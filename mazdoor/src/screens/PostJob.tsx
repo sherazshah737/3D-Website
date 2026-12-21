@@ -2,7 +2,9 @@ import React, { useCallback, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Chip, Field } from '../components/ui';
 import { LatLng } from '../data/geo';
-import { SKILLS, SkillId, skillById } from '../data/skills';
+import { SKILLS, SkillId, skillById, skillName } from '../data/skills';
+import { jobText } from '../data/jobText';
+import { useT } from '../i18n';
 import { Job, Profile, Worker, addJob, deleteJob, getJobs, getWorkers } from '../data/store';
 import { useFocusData } from '../hooks/useFocusData';
 import { callNumber } from '../components/contact';
@@ -17,6 +19,7 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
   const [budget, setBudget] = useState('2000');
   const [myJobs, setMyJobs] = useState<Job[]>([]);
   const [workers, setWorkers] = useState<Worker[]>([]);
+  const { t, lang } = useT();
 
   const load = useCallback(async () => {
     setMyJobs((await getJobs()).filter((j) => j.isMine));
@@ -25,7 +28,7 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
   useFocusData(load);
 
   const submit = async () => {
-    if (!title.trim()) return Alert.alert('Kaam ka naam likhein');
+    if (!title.trim()) return Alert.alert(t.errJobTitle);
     await addJob({
       title: title.trim(),
       description: desc.trim(),
@@ -39,47 +42,47 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
     });
     setTitle('');
     setDesc('');
-    Alert.alert('Kaam post ho gaya ✅', 'Qareeb ke mazdooron ko yeh kaam nazar aayega.');
+    Alert.alert(t.posted, t.postedSub);
     load();
   };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <Text style={styles.h1}>Kaam post karein</Text>
-        <Text style={styles.sub}>Aap ki mojooda location par kaam post hoga.</Text>
-        <Field label="Kaam kya hai?" value={title} onChangeText={setTitle} placeholder="Misal: Deewar banwani hai" />
-        <Field label="Tafseel" value={desc} onChangeText={setDesc} placeholder="Kitne din, kya saman maujood hai..." multiline />
-        <Text style={styles.label}>Kis qism ka mazdoor?</Text>
+        <Text style={styles.h1}>{t.postJob}</Text>
+        <Text style={styles.sub}>{t.postJobSub}</Text>
+        <Field label={t.jobWhat} value={title} onChangeText={setTitle} placeholder={t.jobWhatPh} />
+        <Field label={t.jobDetails} value={desc} onChangeText={setDesc} placeholder={t.jobDetailsPh} multiline />
+        <Text style={styles.label}>{t.jobSkill}</Text>
         <View style={styles.wrap}>
           {SKILLS.map((s) => (
-            <Chip key={s.id} label={`${s.icon} ${s.label}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+            <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Field label="Kitne bande" value={count} onChangeText={setCount} keyboardType="number-pad" />
+            <Field label={t.howMany} value={count} onChangeText={setCount} keyboardType="number-pad" />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label="Rs / din (fi banda)" value={budget} onChangeText={setBudget} keyboardType="number-pad" />
+            <Field label={t.ratePerPerson} value={budget} onChangeText={setBudget} keyboardType="number-pad" />
           </View>
         </View>
-        <Button title="Post karein" onPress={submit} />
+        <Button title={t.post} onPress={submit} />
 
-        <Text style={[styles.h1, { fontSize: 22, marginTop: 28 }]}>Mere kaam</Text>
-        {myJobs.length === 0 && <Text style={styles.sub}>Abhi koi kaam post nahi kiya.</Text>}
+        <Text style={[styles.h1, { fontSize: 22, marginTop: 28 }]}>{t.myJobs}</Text>
+        {myJobs.length === 0 && <Text style={styles.sub}>{t.noMyJobs}</Text>}
         {myJobs.map((j) => {
           const accepted = workers.filter((w) => j.acceptedBy?.includes(w.id));
           return (
             <Card key={j.id} style={{ marginBottom: 10 }}>
               <Text style={styles.jobTitle}>
-                {skillById(j.skill).icon} {j.title}
+                {skillById(j.skill).icon} {jobText(j, lang).title}
               </Text>
               <Text style={styles.sub}>
-                {j.workersNeeded} bande · Rs {j.budgetPerDay.toLocaleString()}/din
+                {t.people(j.workersNeeded)} · Rs {j.budgetPerDay.toLocaleString()}{t.perDay}
               </Text>
               <Text style={[styles.label, { marginTop: 8 }]}>
-                Haan karne wale mazdoor: {accepted.length}
+                {t.acceptedCount(accepted.length)}
               </Text>
               {accepted.map((w) => (
                 <View key={w.id} style={styles.acceptRow}>
@@ -90,13 +93,13 @@ export default function PostJob({ coords, profile }: { coords: LatLng; profile: 
                 </View>
               ))}
               <Button
-                title="Hata dein"
+                title={t.remove}
                 variant="outline"
                 style={{ marginTop: 10, paddingVertical: 8 }}
                 onPress={() =>
-                  Alert.alert('Kaam hatana hai?', j.title, [
-                    { text: 'Nahi' },
-                    { text: 'Haan', style: 'destructive', onPress: async () => { await deleteJob(j.id); load(); } },
+                  Alert.alert(t.removeJobQ, j.title, [
+                    { text: t.no },
+                    { text: t.yes, style: 'destructive', onPress: async () => { await deleteJob(j.id); load(); } },
                   ])
                 }
               />

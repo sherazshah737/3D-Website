@@ -9,18 +9,24 @@ export type SkillId =
   | 'tile'
   | 'steel';
 
-export const SKILLS: { id: SkillId; label: string; urdu: string; icon: string }[] = [
-  { id: 'labour', label: 'Labour', urdu: 'مزدور', icon: '👷' },
-  { id: 'mason', label: 'Mistri', urdu: 'مستری', icon: '🧱' },
-  { id: 'electrician', label: 'Electrician', urdu: 'بجلی والا', icon: '⚡' },
-  { id: 'plumber', label: 'Plumber', urdu: 'پلمبر', icon: '🚰' },
-  { id: 'painter', label: 'Painter', urdu: 'رنگ ساز', icon: '🎨' },
-  { id: 'carpenter', label: 'Carpenter', urdu: 'ترکھان', icon: '🪚' },
-  { id: 'welder', label: 'Welder', urdu: 'ویلڈر', icon: '🔥' },
-  { id: 'tile', label: 'Tile Fixer', urdu: 'ٹائل والا', icon: '🔲' },
-  { id: 'steel', label: 'Steel Fixer', urdu: 'سریا والا', icon: '🏗️' },
+export const SKILLS: { id: SkillId; label: string; roman: string; urdu: string; icon: string }[] = [
+  { id: 'labour', label: 'Labourer', roman: 'Mazdoor', urdu: 'مزدور', icon: '👷' },
+  { id: 'mason', label: 'Mason', roman: 'Mistri', urdu: 'مستری', icon: '🧱' },
+  { id: 'electrician', label: 'Electrician', roman: 'Bijli wala', urdu: 'بجلی والا', icon: '⚡' },
+  { id: 'plumber', label: 'Plumber', roman: 'Plumber', urdu: 'پلمبر', icon: '🚰' },
+  { id: 'painter', label: 'Painter', roman: 'Rang saaz', urdu: 'رنگ ساز', icon: '🎨' },
+  { id: 'carpenter', label: 'Carpenter', roman: 'Tarkhan', urdu: 'ترکھان', icon: '🪚' },
+  { id: 'welder', label: 'Welder', roman: 'Welder', urdu: 'ویلڈر', icon: '🔥' },
+  { id: 'tile', label: 'Tile Fixer', roman: 'Tile wala', urdu: 'ٹائل والا', icon: '🔲' },
+  { id: 'steel', label: 'Steel Fixer', roman: 'Sariya wala', urdu: 'سریا والا', icon: '🏗️' },
 ];
 
 export const skillById = (id: SkillId) => SKILLS.find((s) => s.id === id) ?? SKILLS[0];
+
+/** Skill name in the chosen language ('en' or 'ur' = Roman Urdu). */
+export const skillName = (id: SkillId, lang: 'en' | 'ur') => {
+  const s = skillById(id);
+  return lang === 'en' ? s.label : s.roman;
+};
 
 export const RADIUS_OPTIONS = [2, 5, 10, 25, 50]; // km

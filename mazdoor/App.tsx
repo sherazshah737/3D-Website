@@ -10,6 +10,7 @@ import Onboarding from './src/screens/Onboarding';
 import PostJob from './src/screens/PostJob';
 import ProfileScreen from './src/screens/ProfileScreen';
 import { colors } from './src/theme';
+import { LangProvider, useT } from './src/i18n';
 
 type Tab = 'home' | 'post' | 'profile';
 
@@ -17,7 +18,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <Root />
+      <LangProvider>
+        <Root />
+      </LangProvider>
     </SafeAreaProvider>
   );
 }
@@ -27,6 +30,7 @@ function Root() {
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [seeded, setSeeded] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
+  const { t } = useT();
 
   useEffect(() => {
     getProfile().then(setProfile);
@@ -50,7 +54,7 @@ function Root() {
       <View style={styles.splash}>
         <Text style={styles.logo}>👷 Mazdoor</Text>
         <ActivityIndicator color={colors.dark} style={{ marginTop: 16 }} />
-        <Text style={{ marginTop: 8, color: colors.dark }}>Aap ki location dhoond rahe hain...</Text>
+        <Text style={{ marginTop: 8, color: colors.dark }}>{t.locating}</Text>
       </View>
     );
   }
@@ -70,20 +74,20 @@ function Root() {
   const isWorker = profile.role === 'worker';
   const tabs: { id: Tab; label: string; icon: string }[] = isWorker
     ? [
-        { id: 'home', label: 'Kaam', icon: '🔨' },
-        { id: 'profile', label: 'Profile', icon: '👤' },
+        { id: 'home', label: t.tabJobs, icon: '🔨' },
+        { id: 'profile', label: t.tabProfile, icon: '👤' },
       ]
     : [
-        { id: 'home', label: 'Mazdoor', icon: '🔍' },
-        { id: 'post', label: 'Kaam post', icon: '➕' },
-        { id: 'profile', label: 'Profile', icon: '👤' },
+        { id: 'home', label: t.tabWorkers, icon: '🔍' },
+        { id: 'post', label: t.tabPost, icon: '➕' },
+        { id: 'profile', label: t.tabProfile, icon: '👤' },
       ];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
       {loc.denied && (
         <Pressable onPress={loc.refresh} style={styles.banner}>
-          <Text style={styles.bannerText}>Location ki ijazat nahi mili — Lahore dikhaya ja raha hai. Settings mein allow karein.</Text>
+          <Text style={styles.bannerText}>{t.locationDenied}</Text>
         </Pressable>
       )}
       <View style={{ flex: 1 }}>

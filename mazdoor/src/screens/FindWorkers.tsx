@@ -5,7 +5,8 @@ import WorkVideo from '../components/WorkVideo';
 import { Button, Card, Chip, ChipRow } from '../components/ui';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
-import { RADIUS_OPTIONS, SKILLS, SkillId, skillById } from '../data/skills';
+import { RADIUS_OPTIONS, SKILLS, SkillId, skillById, skillName } from '../data/skills';
+import { useT } from '../i18n';
 import { Worker, getWorkers } from '../data/store';
 import { useFocusData } from '../hooks/useFocusData';
 import { colors, radius as R } from '../theme';
@@ -21,6 +22,7 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
   const [sort, setSort] = useState<'distance' | 'rate' | 'rating'>('distance');
   const [selected, setSelected] = useState<Row | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const { t, lang } = useT();
 
   const load = useCallback(async () => setWorkers(await getWorkers()), []);
   useFocusData(load);
@@ -43,19 +45,19 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={styles.header}>
-        <Text style={styles.loc} numberOfLines={1}>📍 {place || 'Location...'}</Text>
-        <Text style={styles.h1}>Qareeb mazdoor</Text>
+        <Text style={styles.loc} numberOfLines={1}>📍 {place || t.location}</Text>
+        <Text style={styles.h1}>{t.nearbyWorkers}</Text>
       </View>
 
       <ChipRow>
-        <Chip label="Sab" active={skill === 'all'} onPress={() => setSkill('all')} />
+        <Chip label={t.all} active={skill === 'all'} onPress={() => setSkill('all')} />
         {SKILLS.map((s) => (
-          <Chip key={s.id} label={`${s.icon} ${s.label}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+          <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
         ))}
       </ChipRow>
 
       <View style={styles.filterRow}>
-        <Text style={styles.filterLabel}>Fasla:</Text>
+        <Text style={styles.filterLabel}>{t.distance}</Text>
         {RADIUS_OPTIONS.map((r) => (
           <Pressable key={r} onPress={() => setRadiusKm(r)} style={[styles.radius, radiusKm === r && styles.radiusActive]}>
             <Text style={[styles.radiusText, radiusKm === r && { color: '#fff' }]}>{r}km</Text>
@@ -66,12 +68,12 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
       <View style={[styles.filterRow, { justifyContent: 'space-between' }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Switch value={onlyAvailable} onValueChange={setOnlyAvailable} trackColor={{ true: colors.green }} />
-          <Text style={styles.filterLabel}>Sirf available</Text>
+          <Text style={styles.filterLabel}>{t.onlyAvailable}</Text>
         </View>
         <View style={styles.toggle}>
           {(['list', 'map'] as const).map((v) => (
             <Pressable key={v} onPress={() => setView(v)} style={[styles.toggleBtn, view === v && styles.toggleActive]}>
-              <Text style={[styles.toggleText, view === v && { color: '#fff' }]}>{v === 'list' ? '☰ List' : '🗺 Map'}</Text>
+              <Text style={[styles.toggleText, view === v && { color: '#fff' }]}>{v === 'list' ? t.list : t.map}</Text>
             </Pressable>
           ))}
         </View>
@@ -94,18 +96,18 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
           }
           ListHeaderComponent={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <Text style={{ color: colors.muted, flex: 1 }}>{rows.length} mazdoor {radiusKm} km ke andar</Text>
+              <Text style={{ color: colors.muted, flex: 1 }}>{t.workersWithin(rows.length, radiusKm)}</Text>
               {(['distance', 'rate', 'rating'] as const).map((s) => (
                 <Pressable key={s} onPress={() => setSort(s)}>
                   <Text style={[styles.sort, sort === s && styles.sortActive]}>
-                    {s === 'distance' ? 'Qareeb' : s === 'rate' ? 'Sasta' : 'Rating'}
+                    {s === 'distance' ? t.sortNear : s === 'rate' ? t.sortCheap : t.sortRating}
                   </Text>
                 </Pressable>
               ))}
             </View>
           }
           ListEmptyComponent={
-            <Text style={styles.empty}>Is fasle mein koi mazdoor nahi mila. Fasla barha kar dekhein.</Text>
+            <Text style={styles.empty}>{t.noWorkers}</Text>
           }
           renderItem={({ item }) => <WorkerCard w={item} onPress={() => setSelected(item)} />}
         />
@@ -120,6 +122,7 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
 
 function WorkerCard({ w, onPress }: { w: Row; onPress: () => void }) {
   const s = skillById(w.skill);
+  const { t, lang } = useT();
   return (
     <Pressable onPress={onPress}>
       <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
@@ -129,17 +132,17 @@ function WorkerCard({ w, onPress }: { w: Row; onPress: () => void }) {
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{w.name}</Text>
           <Text style={styles.meta}>
-            {s.label} · {w.experienceYears} saal · ⭐ {w.rating.toFixed(1)}
+            {skillName(w.skill, lang)} · {t.years(w.experienceYears)} · ⭐ {w.rating.toFixed(1)}
           </Text>
           <Text style={styles.meta}>
-            📍 {formatKm(w.distance)} door{w.video ? '  ·  🎥 Video' : ''}
+            📍 {t.away(formatKm(w.distance))}{w.video ? `  ·  ${t.video}` : ''}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.rate}>Rs {w.dailyRate.toLocaleString()}</Text>
-          <Text style={styles.meta}>/din</Text>
+          <Text style={styles.meta}>{t.perDay}</Text>
           <Text style={[styles.badge, { color: w.available ? colors.green : colors.red }]}>
-            ● {w.available ? 'Available' : 'Busy'}
+            ● {w.available ? t.available : t.busy}
           </Text>
         </View>
       </Card>
@@ -148,6 +151,7 @@ function WorkerCard({ w, onPress }: { w: Row; onPress: () => void }) {
 }
 
 function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
+  const { t, lang } = useT();
   if (!w) return null;
   const s = skillById(w.skill);
   return (
@@ -162,32 +166,32 @@ function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
           <View style={{ flex: 1 }}>
             <Text style={[styles.name, { fontSize: 22 }]}>{w.name}</Text>
             <Text style={styles.meta}>
-              {s.label} ({s.urdu})
+              {skillName(w.skill, lang)} ({s.urdu})
             </Text>
           </View>
         </View>
         <View style={styles.stats}>
-          <Stat k="Dihari" v={`Rs ${w.dailyRate.toLocaleString()}`} />
+          <Stat k={t.rate} v={`Rs ${w.dailyRate.toLocaleString()}`} />
           <Stat k="Rating" v={`⭐ ${w.rating.toFixed(1)}`} />
-          <Stat k="Kaam kiye" v={`${w.jobsDone}`} />
-          <Stat k="Fasla" v={formatKm(w.distance)} />
+          <Stat k={t.jobsDone} v={`${w.jobsDone}`} />
+          <Stat k={t.dist} v={formatKm(w.distance)} />
         </View>
-        <Text style={[styles.label, { marginBottom: 8 }]}>🎥 Kaam karte hue</Text>
+        <Text style={[styles.label, { marginBottom: 8 }]}>{t.atWork}</Text>
         <WorkVideo source={w.video} />
         <Text style={[styles.meta, { marginVertical: 14 }]}>
-          Tajurba: {w.experienceYears} saal · {w.available ? '🟢 Abhi available' : '🔴 Abhi busy'}
+          {t.expLine(w.experienceYears)} · {w.available ? t.availableNow : t.busyNow}
         </Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button title="📞 Call" onPress={() => callNumber(w.phone)} style={{ flex: 1 }} variant="green" />
+          <Button title={t.call} onPress={() => callNumber(w.phone)} style={{ flex: 1 }} variant="green" />
           <Button
             title="WhatsApp"
-            onPress={() => whatsapp(w.phone, `Assalam o Alaikum ${w.name}, Mazdoor app se rabta kar raha hoon. Kaam ke liye available hain?`)}
+            onPress={() => whatsapp(w.phone, t.waToWorker(w.name))}
             style={{ flex: 1 }}
             variant="whatsapp"
           />
         </View>
         <Button
-          title="🧭 Raasta dekhein"
+          title={t.directions}
           variant="outline"
           onPress={() => openDirections(w.location.latitude, w.location.longitude)}
           style={{ marginTop: 10 }}

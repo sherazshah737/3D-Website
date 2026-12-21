@@ -3,7 +3,9 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Field } from '../components/ui';
 import { LatLng } from '../data/geo';
-import { SKILLS, SkillId } from '../data/skills';
+import { SKILLS, SkillId, skillName } from '../data/skills';
+import LangToggle from '../components/LangToggle';
+import { useT } from '../i18n';
 import { Profile, Role, saveProfile, uid, upsertWorker } from '../data/store';
 import { colors, radius } from '../theme';
 
@@ -14,13 +16,14 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
   const [skill, setSkill] = useState<SkillId>('labour');
   const [rate, setRate] = useState('2000');
   const [exp, setExp] = useState('2');
+  const { t, lang } = useT();
 
   const submit = async () => {
-    if (!name.trim()) return Alert.alert('Naam likhein');
-    if (!/^0?3\d{9}$/.test(phone.replace(/\D/g, ''))) return Alert.alert('Sahi mobile number likhein (03XXXXXXXXX)');
+    if (!name.trim()) return Alert.alert(t.errName);
+    if (!/^0?3\d{9}$/.test(phone.replace(/\D/g, ''))) return Alert.alert(t.errPhone);
     const profile: Profile = { role: role!, name: name.trim(), phone: phone.replace(/\D/g, '') };
     if (role === 'worker') {
-      if (!coords) return Alert.alert('Location mil rahi hai, thora intezar karein');
+      if (!coords) return Alert.alert(t.errLocation);
       const id = uid();
       await upsertWorker({
         id,
@@ -44,19 +47,22 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
   if (!role) {
     return (
       <SafeAreaView style={styles.hero}>
+        <View style={{ paddingHorizontal: 24, paddingTop: 12 }}>
+          <LangToggle light />
+        </View>
         <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
           <Text style={styles.logo}>👷 Mazdoor</Text>
           <Text style={styles.urdu}>مزدور</Text>
-          <Text style={styles.tag}>Qareeb mazdoor dhoondein, ya qareeb kaam paayein.</Text>
+          <Text style={styles.tag}>{t.appTagline}</Text>
         </View>
         <View style={{ padding: 24, gap: 14 }}>
           <RoleCard
             emoji="🏠"
-            title="Mujhe mazdoor chahiye"
-            sub="Ghar / dukaan / plot par kaam karwana hai"
+            title={t.roleCustomer}
+            sub={t.roleCustomerSub}
             onPress={() => setRole('customer')}
           />
-          <RoleCard emoji="🔨" title="Main mazdoor hoon" sub="Mujhe qareeb kaam chahiye" onPress={() => setRole('worker')} />
+          <RoleCard emoji="🔨" title={t.roleWorker} sub={t.roleWorkerSub} onPress={() => setRole('worker')} />
         </View>
       </SafeAreaView>
     );
@@ -67,24 +73,24 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
           <Pressable onPress={() => setRole(null)}>
-            <Text style={{ color: colors.primaryDark, fontWeight: '700', marginBottom: 12 }}>‹ Wapas</Text>
+            <Text style={{ color: colors.primaryDark, fontWeight: '700', marginBottom: 12 }}>{t.back}</Text>
           </Pressable>
-          <Text style={styles.h1}>{role === 'worker' ? 'Mazdoor profile banayein' : 'Apni maloomat'}</Text>
-          <Field label="Naam" value={name} onChangeText={setName} placeholder="Muhammad Ali" />
-          <Field label="Mobile number" value={phone} onChangeText={setPhone} placeholder="03001234567" keyboardType="phone-pad" />
+          <Text style={styles.h1}>{role === 'worker' ? t.createWorkerProfile : t.yourDetails}</Text>
+          <Field label={t.name} value={name} onChangeText={setName} placeholder="Muhammad Ali" />
+          <Field label={t.mobile} value={phone} onChangeText={setPhone} placeholder="03001234567" keyboardType="phone-pad" />
           {role === 'worker' && (
             <>
-              <Text style={styles.label}>Aap ka kaam (skill)</Text>
+              <Text style={styles.label}>{t.yourSkill}</Text>
               <View style={styles.wrap}>
                 {SKILLS.map((s) => (
-                  <Chip key={s.id} label={`${s.icon} ${s.label}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+                  <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
                 ))}
               </View>
-              <Field label="Dihari (Rs. per day)" value={rate} onChangeText={setRate} keyboardType="number-pad" />
-              <Field label="Tajurba (saal)" value={exp} onChangeText={setExp} keyboardType="number-pad" />
+              <Field label={t.dailyRate} value={rate} onChangeText={setRate} keyboardType="number-pad" />
+              <Field label={t.experience} value={exp} onChangeText={setExp} keyboardType="number-pad" />
             </>
           )}
-          <Button title="Shuru karein" onPress={submit} style={{ marginTop: 8 }} />
+          <Button title={t.start} onPress={submit} style={{ marginTop: 8 }} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
