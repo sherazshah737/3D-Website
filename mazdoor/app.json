@@ -36,6 +36,15 @@
         {
           "locationWhenInUsePermission": "Mazdoor aap ki location se qareeb mazdoor aur kaam dhoondta hai."
         }
+      ],
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Mazdoor aap ke kaam ki video chunne ke liye photos tak rasai chahta hai.",
+          "cameraPermission": "Mazdoor kaam karte hue video record karne ke liye camera use karta hai.",
+          "microphonePermission": "Video ke sath awaaz record karne ke liye mic chahiye."
+        }
       ]
     ]
   }

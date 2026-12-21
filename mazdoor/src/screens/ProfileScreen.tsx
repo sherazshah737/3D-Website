@@ -1,6 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Button, Card, Field } from '../components/ui';
+import WorkVideo from '../components/WorkVideo';
+import { deleteWorkVideo, pickWorkVideo } from '../data/video';
 import { LatLng } from '../data/geo';
 import { skillById } from '../data/skills';
 import { Profile, Worker, clearProfile, getWorkers, upsertWorker } from '../data/store';
@@ -74,11 +76,54 @@ export default function ProfileScreen({
         </Card>
       )}
 
+      {me && (
+        <Card>
+          <Text style={styles.name}>🎥 Kaam karte hue video</Text>
+          <Text style={[styles.meta, { marginBottom: 12 }]}>
+            Customer aap ki video dekh kar zyada bharosa karte hain. 1 minute tak ki video lagayein.
+          </Text>
+          <WorkVideo source={me.video} />
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            <Button
+              title="🎥 Record"
+              variant="dark"
+              style={{ flex: 1 }}
+              onPress={async () => {
+                const v = await pickWorkVideo('camera');
+                if (v) { await deleteWorkVideo(me.video); await save({ video: v }); }
+              }}
+            />
+            <Button
+              title="📁 Gallery se"
+              variant="outline"
+              style={{ flex: 1 }}
+              onPress={async () => {
+                const v = await pickWorkVideo('library');
+                if (v) { await deleteWorkVideo(me.video); await save({ video: v }); }
+              }}
+            />
+          </View>
+          {!!me.video && (
+            <Button
+              title="Video hata dein"
+              variant="outline"
+              style={{ marginTop: 10, paddingVertical: 8, borderColor: colors.red }}
+              onPress={() =>
+                Alert.alert('Video hatani hai?', '', [
+                  { text: 'Nahi' },
+                  { text: 'Haan', style: 'destructive', onPress: async () => { await deleteWorkVideo(me.video); await save({ video: undefined }); } },
+                ])
+              }
+            />
+          )}
+        </Card>
+      )}
+
       <Card>
         <Text style={styles.name}>Demo ke baare mein</Text>
         <Text style={styles.meta}>
           Yeh test version hai: data aap ke phone par save hota hai aur aap ki location ke qareeb demo mazdoor aur kaam dikhaye jate hain.
-          Dono taraf test karne ke liye logout kar ke doosra role chunein.
+          Dono taraf test karne ke liye: mazdoor ban kar video lagayein, phir logout kar ke customer banein — aap ko apni profile video ke sath list mein nazar aayegi.
         </Text>
       </Card>
 

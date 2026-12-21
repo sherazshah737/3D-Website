@@ -22,6 +22,8 @@ export type Worker = {
   jobsDone: number;
   available: boolean;
   location: LatLng;
+  /** Video of the worker doing their job (stored file name or https URL). */
+  video?: string;
   isMe?: boolean;
 };
 

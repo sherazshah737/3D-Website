@@ -9,6 +9,7 @@ Uber jaisi app, lekin construction ke mazdooron ke liye. Expo (React Native) par
 - Skill filter: Labour, Mistri, Electrician, Plumber, Painter, Carpenter, Welder, Tile, Steel fixer
 - "Sirf available" filter, sort by Qareeb / Sasta / Rating
 - List view aur Map view (radius circle ke sath)
+- Mazdoor ki profile mein uski kaam karte hue video
 - Mazdoor ko direct Call, WhatsApp, ya raasta (Maps)
 - Kaam post karein aur dekhein kis mazdoor ne haan ki
 
@@ -17,6 +18,7 @@ Uber jaisi app, lekin construction ke mazdooron ke liye. Expo (React Native) par
 - Qareeb posted kaam fasla filter ke sath
 - Kaam qubool karein, customer ko call/WhatsApp
 - Online / Busy toggle, rate update
+- Kaam karte hue video (1 minute tak) — camera se record ya gallery se; customer ko profile mein nazar aati hai
 
 ## iPhone par test karein
 1. iPhone par App Store se **Expo Go** install karein.

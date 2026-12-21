@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
 import WorkersMap from '../components/WorkersMap';
+import WorkVideo from '../components/WorkVideo';
 import { Button, Card, Chip, ChipRow } from '../components/ui';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
@@ -26,7 +27,6 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
 
   const rows: Row[] = useMemo(() => {
     const list = workers
-      .filter((w) => !w.isMe)
       .map((w) => ({ ...w, distance: distanceKm(coords, w.location) }))
       .filter((w) => w.distance <= radiusKm)
       .filter((w) => skill === 'all' || w.skill === skill)
@@ -131,7 +131,9 @@ function WorkerCard({ w, onPress }: { w: Row; onPress: () => void }) {
           <Text style={styles.meta}>
             {s.label} · {w.experienceYears} saal · ⭐ {w.rating.toFixed(1)}
           </Text>
-          <Text style={styles.meta}>📍 {formatKm(w.distance)} door</Text>
+          <Text style={styles.meta}>
+            📍 {formatKm(w.distance)} door{w.video ? '  ·  🎥 Video' : ''}
+          </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.rate}>Rs {w.dailyRate.toLocaleString()}</Text>
@@ -170,7 +172,9 @@ function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
           <Stat k="Kaam kiye" v={`${w.jobsDone}`} />
           <Stat k="Fasla" v={formatKm(w.distance)} />
         </View>
-        <Text style={[styles.meta, { marginBottom: 14 }]}>
+        <Text style={[styles.label, { marginBottom: 8 }]}>🎥 Kaam karte hue</Text>
+        <WorkVideo source={w.video} />
+        <Text style={[styles.meta, { marginVertical: 14 }]}>
           Tajurba: {w.experienceYears} saal · {w.available ? '🟢 Abhi available' : '🔴 Abhi busy'}
         </Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -227,5 +231,6 @@ export const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 40 },
   grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 16 },
+  label: { fontWeight: '800', color: colors.text },
   stats: { flexDirection: 'row', backgroundColor: colors.bg, borderRadius: R.md, paddingVertical: 12, marginVertical: 16 },
 });
