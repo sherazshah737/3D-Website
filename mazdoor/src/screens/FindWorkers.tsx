@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
-import MapView, { Circle, Marker } from 'react-native-maps';
+import WorkersMap from '../components/WorkersMap';
 import { Button, Card, Chip, ChipRow } from '../components/ui';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
@@ -9,7 +9,7 @@ import { Worker, getWorkers } from '../data/store';
 import { useFocusData } from '../hooks/useFocusData';
 import { colors, radius as R } from '../theme';
 
-type Row = Worker & { distance: number };
+export type Row = Worker & { distance: number };
 
 export default function FindWorkers({ coords, place }: { coords: LatLng; place: string }) {
   const [workers, setWorkers] = useState<Worker[]>([]);
@@ -20,7 +20,6 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
   const [sort, setSort] = useState<'distance' | 'rate' | 'rating'>('distance');
   const [selected, setSelected] = useState<Row | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const mapRef = useRef<MapView>(null);
 
   const load = useCallback(async () => setWorkers(await getWorkers()), []);
   useFocusData(load);
@@ -40,10 +39,6 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
     return list.sort(by);
   }, [workers, coords, radiusKm, skill, onlyAvailable, sort]);
 
-  const delta = (radiusKm / 111) * 2.6;
-  useEffect(() => {
-    mapRef.current?.animateToRegion({ ...coords, latitudeDelta: delta, longitudeDelta: delta }, 400);
-  }, [coords, delta, view]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -115,21 +110,7 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
           renderItem={({ item }) => <WorkerCard w={item} onPress={() => setSelected(item)} />}
         />
       ) : (
-        <MapView
-          ref={mapRef}
-          style={{ flex: 1 }}
-          showsUserLocation
-          initialRegion={{ ...coords, latitudeDelta: delta, longitudeDelta: delta }}
-        >
-          <Circle center={coords} radius={radiusKm * 1000} strokeColor={colors.primaryDark} fillColor="rgba(245,158,11,0.12)" />
-          {rows.map((w) => (
-            <Marker key={w.id} coordinate={w.location} onPress={() => setSelected(w)}>
-              <View style={styles.pin}>
-                <Text style={{ fontSize: 18 }}>{skillById(w.skill).icon}</Text>
-              </View>
-            </Marker>
-          ))}
-        </MapView>
+        <WorkersMap center={coords} radiusKm={radiusKm} workers={rows} onSelect={setSelected} />
       )}
 
       <WorkerSheet w={selected} onClose={() => setSelected(null)} />
