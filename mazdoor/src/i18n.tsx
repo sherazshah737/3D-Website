@@ -9,6 +9,8 @@ const KEY = 'mazdoor.lang.v1';
 const en = {
   // general
   appTagline: 'Find workers near you, or find work near you.',
+  heroTitle: 'Skilled hands, close by.',
+  heroBadge: 'Rated workers near you',
   back: '‹ Back',
   yes: 'Yes',
   no: 'No',
@@ -47,6 +49,19 @@ const en = {
 
   // find workers
   nearbyWorkers: 'Workers nearby',
+  homeTitle: 'Who do you need today?',
+  searchPh: 'Search name or skill',
+  nowOnly: 'Now',
+  anyone: 'Anyone',
+  chooseWorker: 'Choose a worker',
+  continueWith: (name: string) => `Continue with ${name}`,
+  isAvailable: (name: string) => `${name} is available`,
+  isBusy: (name: string) => `${name} is busy right now`,
+  aboutAway: (d: string) => `About ${d} from you`,
+  message: 'Message',
+  callShort: 'Call',
+  directionsTo: (name: string) => `Directions to ${name}`,
+  close: 'Close',
   all: 'All',
   distance: 'Distance:',
   onlyAvailable: 'Available only',
@@ -73,7 +88,8 @@ const en = {
   call: '📞 Call',
   directions: '🧭 Directions',
   waToWorker: (name: string) => `Hello ${name}, I found you on the Mazdoor app. Are you available for work?`,
-  radarHint: (km: number) => `🔵 You · Outer circle = ${km} km · Tap a worker`,
+  radarHint: (km: number) => `Outer circle = ${km} km · Tap a worker`,
+  youAreHere: 'You are here',
 
   // video
   noVideo: 'No work video added yet',
@@ -148,6 +164,8 @@ type Dict = typeof en;
 
 const ur: Dict = {
   appTagline: 'Qareeb mazdoor dhoondein, ya qareeb kaam paayein.',
+  heroTitle: 'Hunarmand haath, qareeb hi.',
+  heroBadge: 'Rating wale mazdoor aap ke qareeb',
   back: '‹ Wapas',
   yes: 'Haan',
   no: 'Nahi',
@@ -183,6 +201,19 @@ const ur: Dict = {
   errLocation: 'Location mil rahi hai, thora intezar karein',
 
   nearbyWorkers: 'Qareeb mazdoor',
+  homeTitle: 'Aaj kis ki zaroorat hai?',
+  searchPh: 'Naam ya kaam dhoondein',
+  nowOnly: 'Abhi',
+  anyone: 'Koi bhi',
+  chooseWorker: 'Mazdoor chunein',
+  continueWith: (name) => `${name} ke sath aage barhein`,
+  isAvailable: (name) => `${name} available hai`,
+  isBusy: (name) => `${name} abhi busy hai`,
+  aboutAway: (d) => `Aap se taqreeban ${d} door`,
+  message: 'Message',
+  callShort: 'Call',
+  directionsTo: (name) => `${name} tak raasta`,
+  close: 'Band karein',
   all: 'Sab',
   distance: 'Fasla:',
   onlyAvailable: 'Sirf available',
@@ -209,7 +240,8 @@ const ur: Dict = {
   call: '📞 Call',
   directions: '🧭 Raasta dekhein',
   waToWorker: (name) => `Assalam o Alaikum ${name}, Mazdoor app se rabta kar raha hoon. Kaam ke liye available hain?`,
-  radarHint: (km) => `🔵 Aap · Bahar wala gol daira = ${km} km · Mazdoor par tap karein`,
+  radarHint: (km) => `Bahar wala daira = ${km} km · Mazdoor par tap karein`,
+  youAreHere: 'Aap yahan hain',
 
   noVideo: 'Kaam ki video abhi nahi lagayi gayi',
   workVideo: '🎥 Kaam karte hue video',

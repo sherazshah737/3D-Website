@@ -1,15 +1,17 @@
+import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
+import { FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SafeMap from '../components/SafeMap';
 import WorkVideo from '../components/WorkVideo';
-import { Button, Card, Chip, ChipRow } from '../components/ui';
+import { Avatar, Button, Pill, SectionHeader } from '../components/ui';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
 import { RADIUS_OPTIONS, SKILLS, SkillId, skillById, skillName } from '../data/skills';
-import { useT } from '../i18n';
 import { Worker, getWorkers } from '../data/store';
 import { useFocusData } from '../hooks/useFocusData';
-import { colors, radius as R } from '../theme';
+import { useT } from '../i18n';
+import { colors, radius as R, shadow } from '../theme';
 
 export type Row = Worker & { distance: number };
 
@@ -18,9 +20,10 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
   const [skill, setSkill] = useState<SkillId | 'all'>('all');
   const [radiusKm, setRadiusKm] = useState(10);
   const [onlyAvailable, setOnlyAvailable] = useState(true);
-  const [view, setView] = useState<'list' | 'map'>('list');
   const [sort, setSort] = useState<'distance' | 'rate' | 'rating'>('distance');
-  const [selected, setSelected] = useState<Row | null>(null);
+  const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<Row | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const { t, lang } = useT();
 
@@ -28,213 +31,330 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
   useFocusData(load);
 
   const rows: Row[] = useMemo(() => {
+    const q = query.trim().toLowerCase();
     const list = workers
       .map((w) => ({ ...w, distance: distanceKm(coords, w.location) }))
       .filter((w) => w.distance <= radiusKm)
       .filter((w) => skill === 'all' || w.skill === skill)
-      .filter((w) => !onlyAvailable || w.available);
+      .filter((w) => !onlyAvailable || w.available)
+      .filter((w) => {
+        if (!q) return true;
+        const s = skillById(w.skill);
+        return [w.name, s.label, s.roman, s.urdu].some((x) => x.toLowerCase().includes(q));
+      });
     const by = {
       distance: (a: Row, b: Row) => a.distance - b.distance,
       rate: (a: Row, b: Row) => a.dailyRate - b.dailyRate,
       rating: (a: Row, b: Row) => b.rating - a.rating,
     }[sort];
     return list.sort(by);
-  }, [workers, coords, radiusKm, skill, onlyAvailable, sort]);
+  }, [workers, coords, radiusKm, skill, onlyAvailable, sort, query]);
 
+  const selected = rows.find((w) => w.id === selectedId) ?? null;
+  const nearest = rows.length ? Math.min(...rows.map((r) => r.distance)) : null;
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={styles.header}>
-        <Text style={styles.loc} numberOfLines={1}>📍 {place || t.location}</Text>
-        <Text style={styles.h1}>{t.nearbyWorkers}</Text>
+  const header = (
+    <View>
+      {/* Brand + location */}
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>Mazdoor</Text>
+        <Pill icon="navigation" label={`${place || t.location}  ⌄`} />
+      </View>
+      <Text style={styles.title}>{t.homeTitle}</Text>
+
+      {/* Search */}
+      <View style={styles.search}>
+        <Feather name="search" size={19} color={colors.text} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t.searchPh}
+          placeholderTextColor={colors.muted}
+          style={styles.searchInput}
+          returnKeyType="search"
+        />
+        <Pressable onPress={() => setOnlyAvailable((v) => !v)} style={styles.nowPill}>
+          <Feather name="clock" size={14} color={colors.text} />
+          <Text style={styles.nowText}>{onlyAvailable ? t.nowOnly : t.anyone}</Text>
+          <Feather name="chevron-down" size={14} color={colors.text} />
+        </Pressable>
       </View>
 
-      <ChipRow>
-        <Chip label={t.all} active={skill === 'all'} onPress={() => setSkill('all')} />
+      {/* Skill tiles */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
+        <SkillTile icon="🧰" label={t.all} active={skill === 'all'} onPress={() => setSkill('all')} />
         {SKILLS.map((s) => (
-          <Chip key={s.id} label={`${s.icon} ${skillName(s.id, lang)}`} active={skill === s.id} onPress={() => setSkill(s.id)} />
+          <SkillTile key={s.id} icon={s.icon} label={skillName(s.id, lang)} active={skill === s.id} onPress={() => setSkill(s.id)} />
         ))}
-      </ChipRow>
+      </ScrollView>
 
-      <View style={styles.filterRow}>
-        <Text style={styles.filterLabel}>{t.distance}</Text>
+      {/* Distance */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.distanceRow}>
+        <Text style={styles.distLabel}>{t.distance}</Text>
         {RADIUS_OPTIONS.map((r) => (
           <Pressable key={r} onPress={() => setRadiusKm(r)} style={[styles.radius, radiusKm === r && styles.radiusActive]}>
-            <Text style={[styles.radiusText, radiusKm === r && { color: '#fff' }]}>{r}km</Text>
+            <Text style={[styles.radiusText, radiusKm === r && { color: '#fff' }]}>{r} km</Text>
           </Pressable>
         ))}
+      </ScrollView>
+
+      {/* Nearby map / radar card */}
+      <View style={{ paddingHorizontal: 20, marginTop: 22 }}>
+        <SectionHeader
+          title={t.nearbyWorkers}
+          right={nearest !== null ? <Text style={styles.away}><Text style={{ color: colors.green }}>● </Text>{t.away(formatKm(nearest))}</Text> : undefined}
+        />
+        <View style={styles.mapCard}>
+          <SafeMap center={coords} radiusKm={radiusKm} workers={rows} onSelect={(w) => setSelectedId(w.id)} />
+        </View>
       </View>
 
-      <View style={[styles.filterRow, { justifyContent: 'space-between' }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Switch value={onlyAvailable} onValueChange={setOnlyAvailable} trackColor={{ true: colors.green }} />
-          <Text style={styles.filterLabel}>{t.onlyAvailable}</Text>
-        </View>
-        <View style={styles.toggle}>
-          {(['list', 'map'] as const).map((v) => (
-            <Pressable key={v} onPress={() => setView(v)} style={[styles.toggleBtn, view === v && styles.toggleActive]}>
-              <Text style={[styles.toggleText, view === v && { color: '#fff' }]}>{v === 'list' ? t.list : t.map}</Text>
+      {/* Choose a worker */}
+      <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
+        <Text style={styles.h2}>{t.chooseWorker}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2, marginBottom: 12 }}>
+          <Text style={[styles.meta, { flex: 1 }]}>{t.workersWithin(rows.length, radiusKm)}</Text>
+          {(['distance', 'rate', 'rating'] as const).map((s) => (
+            <Pressable key={s} onPress={() => setSort(s)} style={[styles.sortPill, sort === s && styles.sortActive]}>
+              <Text style={[styles.sortText, sort === s && { color: colors.text }]}>
+                {s === 'distance' ? t.sortNear : s === 'rate' ? t.sortCheap : t.sortRating}
+              </Text>
             </Pressable>
           ))}
         </View>
       </View>
+    </View>
+  );
 
-      {view === 'list' ? (
-        <FlatList
-          data={rows}
-          keyExtractor={(w) => w.id}
-          contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 30 }}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={async () => {
-                setRefreshing(true);
-                await load();
-                setRefreshing(false);
-              }}
-            />
-          }
-          ListHeaderComponent={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <Text style={{ color: colors.muted, flex: 1 }}>{t.workersWithin(rows.length, radiusKm)}</Text>
-              {(['distance', 'rate', 'rating'] as const).map((s) => (
-                <Pressable key={s} onPress={() => setSort(s)}>
-                  <Text style={[styles.sort, sort === s && styles.sortActive]}>
-                    {s === 'distance' ? t.sortNear : s === 'rate' ? t.sortCheap : t.sortRating}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          }
-          ListEmptyComponent={
-            <Text style={styles.empty}>{t.noWorkers}</Text>
-          }
-          renderItem={({ item }) => <WorkerCard w={item} onPress={() => setSelected(item)} />}
-        />
-      ) : (
-        <SafeMap center={coords} radiusKm={radiusKm} workers={rows} onSelect={setSelected} />
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <FlatList
+        data={rows}
+        keyExtractor={(w) => w.id}
+        ListHeaderComponent={header}
+        contentContainerStyle={{ paddingBottom: selected ? 110 : 30 }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await load();
+              setRefreshing(false);
+            }}
+          />
+        }
+        ListEmptyComponent={<Text style={styles.empty}>{t.noWorkers}</Text>}
+        renderItem={({ item }) => (
+          <WorkerRow
+            w={item}
+            active={item.id === selectedId}
+            onPress={() => (item.id === selectedId ? setSheet(item) : setSelectedId(item.id))}
+          />
+        )}
+      />
+
+      {selected && (
+        <View style={styles.bottomBar}>
+          <Button title={t.continueWith(selected.name)} onPress={() => setSheet(selected)} />
+        </View>
       )}
 
-      <WorkerSheet w={selected} onClose={() => setSelected(null)} />
+      <WorkerSheet w={sheet} onClose={() => setSheet(null)} />
     </View>
   );
 }
 
-function WorkerCard({ w, onPress }: { w: Row; onPress: () => void }) {
-  const s = skillById(w.skill);
+function SkillTile({ icon, label, active, onPress }: { icon: string; label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[styles.tile, active && styles.tileActive]}>
+      <Text style={{ fontSize: 30 }}>{icon}</Text>
+      <View style={styles.tileBottom}>
+        <Text style={styles.tileLabel} numberOfLines={1}>
+          {label}
+        </Text>
+        <Feather name="arrow-up-right" size={15} color={colors.text} />
+      </View>
+    </Pressable>
+  );
+}
+
+function WorkerRow({ w, active, onPress }: { w: Row; active: boolean; onPress: () => void }) {
   const { t, lang } = useT();
   return (
-    <Pressable onPress={onPress}>
-      <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <View style={styles.avatar}>
-          <Text style={{ fontSize: 26 }}>{s.icon}</Text>
+    <Pressable onPress={onPress} style={[styles.row, active && styles.rowActive]}>
+      <View>
+        <Avatar name={w.name} size={50} />
+        <View style={styles.rowIcon}>
+          <Text style={{ fontSize: 13 }}>{skillById(w.skill).icon}</Text>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{w.name}</Text>
-          <Text style={styles.meta}>
-            {skillName(w.skill, lang)} · {t.years(w.experienceYears)} · ⭐ {w.rating.toFixed(1)}
-          </Text>
-          <Text style={styles.meta}>
-            📍 {t.away(formatKm(w.distance))}{w.video ? `  ·  ${t.video}` : ''}
-          </Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={styles.rate}>Rs {w.dailyRate.toLocaleString()}</Text>
-          <Text style={styles.meta}>{t.perDay}</Text>
-          <Text style={[styles.badge, { color: w.available ? colors.green : colors.red }]}>
-            ● {w.available ? t.available : t.busy}
-          </Text>
-        </View>
-      </Card>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.name} numberOfLines={1}>
+          {w.name}
+        </Text>
+        <Text style={styles.meta} numberOfLines={1}>
+          {skillName(w.skill, lang)} · {t.away(formatKm(w.distance))}
+        </Text>
+        <Text style={[styles.meta, { marginTop: 2 }]} numberOfLines={1}>
+          ★ {w.rating.toFixed(1)}  ·  <Text style={{ color: w.available ? colors.green : colors.red }}>●</Text> {w.available ? t.available : t.busy}
+          {w.video ? `  ·  ${t.video}` : ''}
+        </Text>
+      </View>
+      <View style={{ alignItems: 'flex-end' }}>
+        <Text style={styles.price}>Rs {w.dailyRate.toLocaleString()}</Text>
+        <Text style={styles.meta}>{t.perDay}</Text>
+      </View>
     </Pressable>
   );
 }
 
 function WorkerSheet({ w, onClose }: { w: Row | null; onClose: () => void }) {
   const { t, lang } = useT();
+  const insets = useSafeAreaInsets();
   if (!w) return null;
   const s = skillById(w.skill);
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet}>
+      <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.grabber} />
-        <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-          <View style={[styles.avatar, { width: 64, height: 64 }]}>
-            <Text style={{ fontSize: 34 }}>{s.icon}</Text>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <Text style={styles.sheetTitle}>{w.available ? t.isAvailable(w.name.split(' ')[0]) : t.isBusy(w.name.split(' ')[0])}</Text>
+          <Text style={[styles.meta, { fontSize: 15, marginTop: 2 }]}>{t.aboutAway(formatKm(w.distance))}</Text>
+
+          {/* Highlight card */}
+          <View style={styles.meetCard}>
+            <Feather name="map-pin" size={20} color={colors.text} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.meetTitle}>
+                Rs {w.dailyRate.toLocaleString()} {t.perDay}
+              </Text>
+              <Text style={styles.meetSub}>
+                {t.expLine(w.experienceYears)} · {w.jobsDone} {t.jobsDone.toLowerCase()}
+              </Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.name, { fontSize: 22 }]}>{w.name}</Text>
-            <Text style={styles.meta}>
-              {skillName(w.skill, lang)} ({s.urdu})
-            </Text>
+
+          {/* Person */}
+          <View style={styles.personRow}>
+            <Avatar name={w.name} size={72} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.name, { fontSize: 18 }]}>{w.name}</Text>
+              <Text style={styles.meta}>★ {w.rating.toFixed(1)}</Text>
+            </View>
+            <View style={{ alignItems: 'center' }}>
+              <Text style={{ fontSize: 36 }}>{s.icon}</Text>
+              <View style={styles.plate}>
+                <Text style={styles.plateText}>
+                  {skillName(w.skill, lang)} • {s.urdu}
+                </Text>
+              </View>
+            </View>
           </View>
-        </View>
-        <View style={styles.stats}>
-          <Stat k={t.rate} v={`Rs ${w.dailyRate.toLocaleString()}`} />
-          <Stat k="Rating" v={`⭐ ${w.rating.toFixed(1)}`} />
-          <Stat k={t.jobsDone} v={`${w.jobsDone}`} />
-          <Stat k={t.dist} v={formatKm(w.distance)} />
-        </View>
-        <Text style={[styles.label, { marginBottom: 8 }]}>{t.atWork}</Text>
-        <WorkVideo source={w.video} />
-        <Text style={[styles.meta, { marginVertical: 14 }]}>
-          {t.expLine(w.experienceYears)} · {w.available ? t.availableNow : t.busyNow}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button title={t.call} onPress={() => callNumber(w.phone)} style={{ flex: 1 }} variant="green" />
-          <Button
-            title="WhatsApp"
-            onPress={() => whatsapp(w.phone, t.waToWorker(w.name))}
-            style={{ flex: 1 }}
-            variant="whatsapp"
-          />
-        </View>
-        <Button
-          title={t.directions}
-          variant="outline"
-          onPress={() => openDirections(w.location.latitude, w.location.longitude)}
-          style={{ marginTop: 10 }}
-        />
+
+          <Text style={[styles.h2, { fontSize: 16, marginBottom: 8 }]}>{t.atWork}</Text>
+          <WorkVideo source={w.video} />
+
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+            <Button
+              title={t.message}
+              icon="message-circle"
+              variant="soft"
+              style={{ flex: 1 }}
+              onPress={() => whatsapp(w.phone, t.waToWorker(w.name))}
+            />
+            <Button title={t.callShort} icon="phone" variant="soft" style={{ flex: 1 }} onPress={() => callNumber(w.phone)} />
+          </View>
+
+          <Pressable style={styles.linkRow} onPress={() => openDirections(w.location.latitude, w.location.longitude)}>
+            <View style={styles.square} />
+            <Text style={[styles.name, { flex: 1, fontSize: 15 }]}>{t.directionsTo(w.name.split(' ')[0])}</Text>
+            <Text style={styles.meta}>{formatKm(w.distance)}</Text>
+            <Feather name="chevron-right" size={18} color={colors.muted} />
+          </Pressable>
+
+          <Pressable onPress={onClose} style={{ alignItems: 'center', paddingVertical: 14 }}>
+            <Text style={{ color: colors.red, fontWeight: '600' }}>{t.close}</Text>
+          </Pressable>
+        </ScrollView>
       </View>
     </Modal>
   );
 }
 
-function Stat({ k, v }: { k: string; v: string }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <Text style={{ fontWeight: '800', color: colors.text }}>{v}</Text>
-      <Text style={{ color: colors.muted, fontSize: 12 }}>{k}</Text>
-    </View>
-  );
-}
-
 export const styles = StyleSheet.create({
-  header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
+  // shared with NearbyJobs
+  header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
   loc: { color: colors.muted, fontWeight: '600' },
-  h1: { fontSize: 28, fontWeight: '900', color: colors.text },
-  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, marginTop: 12 },
+  h1: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.8 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20, marginTop: 14 },
   filterLabel: { fontWeight: '700', color: colors.text },
-  radius: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: R.pill, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border },
-  radiusActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  radiusText: { fontWeight: '700', color: colors.text, fontSize: 13 },
-  toggle: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: R.pill, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  toggleBtn: { paddingVertical: 6, paddingHorizontal: 12 },
-  toggleActive: { backgroundColor: colors.dark },
-  toggleText: { fontWeight: '700', color: colors.text },
-  sort: { color: colors.muted, fontWeight: '600', fontSize: 13 },
-  sortActive: { color: colors.primaryDark, textDecorationLine: 'underline' },
-  empty: { textAlign: 'center', color: colors.muted, marginTop: 40, paddingHorizontal: 30 },
-  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 17, fontWeight: '800', color: colors.text },
-  meta: { color: colors.muted, marginTop: 2 },
+  empty: { textAlign: 'center', color: colors.muted, marginTop: 30, paddingHorizontal: 30 },
+  name: { fontSize: 16, fontWeight: '700', color: colors.text },
+  meta: { color: colors.muted, fontSize: 13, marginTop: 2 },
   rate: { fontSize: 16, fontWeight: '800', color: colors.text },
-  badge: { fontSize: 12, fontWeight: '700', marginTop: 4 },
-  pin: { backgroundColor: '#fff', borderRadius: 20, padding: 5, borderWidth: 2, borderColor: colors.primary },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
-  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 40 },
-  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 16 },
-  label: { fontWeight: '800', color: colors.text },
-  stats: { flexDirection: 'row', backgroundColor: colors.bg, borderRadius: R.md, paddingVertical: 12, marginVertical: 16 },
+  radius: { paddingVertical: 7, paddingHorizontal: 11, borderRadius: R.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  radiusActive: { backgroundColor: colors.dark, borderColor: colors.dark },
+  radiusText: { fontWeight: '700', color: colors.text, fontSize: 13 },
+
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6 },
+  brand: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -1 },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.8, paddingHorizontal: 20, marginTop: 14 },
+  h2: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.4 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.soft,
+    borderRadius: R.lg,
+    marginHorizontal: 20,
+    marginTop: 16,
+    marginBottom: 16,
+    paddingLeft: 16,
+    paddingRight: 8,
+    height: 56,
+  },
+  searchInput: { flex: 1, minWidth: 0, width: 0, fontSize: 16, color: colors.text },
+  nowPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.card, borderRadius: R.pill, paddingVertical: 8, paddingHorizontal: 11, ...shadow },
+  nowText: { fontWeight: '600', fontSize: 13, color: colors.text },
+  tile: { width: 112, height: 116, borderRadius: R.lg, backgroundColor: colors.card, padding: 12, justifyContent: 'space-between', ...shadow },
+  tileActive: { backgroundColor: colors.yellow },
+  tileBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
+  tileLabel: { fontWeight: '700', color: colors.text, fontSize: 14, flexShrink: 1 },
+  distanceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20, paddingTop: 16 },
+  distLabel: { fontWeight: '700', color: colors.text, marginRight: 2 },
+  away: { color: colors.text, fontWeight: '600', fontSize: 13 },
+  mapCard: { height: 250, borderRadius: R.xl, overflow: 'hidden', backgroundColor: '#EEF1EA', borderWidth: 1, borderColor: colors.border },
+  sortPill: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: R.pill, marginLeft: 4 },
+  sortActive: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  sortText: { color: colors.muted, fontWeight: '600', fontSize: 12 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    marginHorizontal: 20,
+    marginBottom: 10,
+    padding: 14,
+    borderRadius: R.lg,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  rowActive: { backgroundColor: colors.greenSoft, borderColor: colors.greenBorder },
+  rowIcon: { position: 'absolute', right: -4, bottom: -4, backgroundColor: colors.card, borderRadius: 12, width: 24, height: 24, alignItems: 'center', justifyContent: 'center', ...shadow },
+  price: { fontSize: 16, fontWeight: '800', color: colors.text },
+  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingBottom: 16, backgroundColor: colors.bg },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' },
+  sheet: { backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, maxHeight: '88%' },
+  grabber: { width: 42, height: 5, borderRadius: 3, backgroundColor: colors.border, alignSelf: 'center', marginBottom: 16 },
+  sheetTitle: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.6 },
+  meetCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.yellow, borderRadius: R.lg, padding: 16, marginTop: 16 },
+  meetTitle: { fontWeight: '800', fontSize: 16, color: colors.text },
+  meetSub: { color: colors.text, opacity: 0.7, marginTop: 2 },
+  personRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 18 },
+  plate: { borderWidth: 1.5, borderColor: colors.text, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginTop: 4 },
+  plateText: { fontWeight: '700', fontSize: 12, color: colors.text },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, marginTop: 16 },
+  square: { width: 12, height: 12, backgroundColor: colors.text, borderRadius: 2 },
 });

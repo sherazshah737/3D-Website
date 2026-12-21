@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, Chip, ChipRow } from '../components/ui';
+import { Button, Card, Chip, ChipRow, Pill } from '../components/ui';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
 import { LatLng, distanceKm, formatKm } from '../data/geo';
 import { RADIUS_OPTIONS, SKILLS, SkillId, skillById, skillName } from '../data/skills';
@@ -50,8 +50,11 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={fw.header}>
-        <Text style={fw.loc} numberOfLines={1}>📍 {place || t.location}</Text>
+      <View style={fw.topRow}>
+        <Text style={fw.brand}>Mazdoor</Text>
+        <Pill icon="navigation" label={`${place || t.location}  ⌄`} />
+      </View>
+      <View style={[fw.header, { paddingTop: 14 }]}>
         <Text style={fw.h1}>{t.nearbyJobs}</Text>
         {me && !me.available && (
           <Text style={{ color: colors.red, fontWeight: '700', marginTop: 4 }}>
@@ -71,7 +74,7 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
         <Text style={fw.filterLabel}>{t.distance}</Text>
         {RADIUS_OPTIONS.map((r) => (
           <Pressable key={r} onPress={() => setRadiusKm(r)} style={[fw.radius, radiusKm === r && fw.radiusActive]}>
-            <Text style={[fw.radiusText, radiusKm === r && { color: '#fff' }]}>{r}km</Text>
+            <Text style={[fw.radiusText, radiusKm === r && { color: '#fff' }]}>{r} km</Text>
           </Pressable>
         ))}
       </View>
@@ -118,14 +121,15 @@ export default function NearbyJobs({ coords, place, profile }: { coords: LatLng;
                     load();
                   }}
                 />
-                <Button title="📞" variant="dark" style={styles.icon} onPress={() => callNumber(j.phone)} />
+                <Button title="" icon="phone" variant="soft" style={styles.icon} onPress={() => callNumber(j.phone)} />
                 <Button
-                  title="💬"
-                  variant="whatsapp"
+                  title=""
+                  icon="message-circle"
+                  variant="soft"
                   style={styles.icon}
                   onPress={() => whatsapp(j.phone, t.waToCustomer(text.title, profile.name))}
                 />
-                <Button title="🧭" variant="outline" style={styles.icon} onPress={() => openDirections(j.location.latitude, j.location.longitude)} />
+                <Button title="" icon="navigation" variant="soft" style={styles.icon} onPress={() => openDirections(j.location.latitude, j.location.longitude)} />
               </View>
             </Card>
           );

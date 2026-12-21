@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
+import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Profile, ensureSeeded, getProfile, getWorkers, upsertWorker } from './src/data/store';
@@ -52,8 +53,8 @@ function Root() {
   if (profile === undefined || !loc.coords || !seeded) {
     return (
       <View style={styles.splash}>
-        <Text style={styles.logo}>👷 Mazdoor</Text>
-        <ActivityIndicator color={colors.dark} style={{ marginTop: 16 }} />
+        <Text style={styles.logo}>Mazdoor</Text>
+        <ActivityIndicator color={colors.green} style={{ marginTop: 16 }} />
         <Text style={{ marginTop: 8, color: colors.dark }}>{t.locating}</Text>
       </View>
     );
@@ -72,15 +73,15 @@ function Root() {
   }
 
   const isWorker = profile.role === 'worker';
-  const tabs: { id: Tab; label: string; icon: string }[] = isWorker
+  const tabs: { id: Tab; label: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = isWorker
     ? [
-        { id: 'home', label: t.tabJobs, icon: '🔨' },
-        { id: 'profile', label: t.tabProfile, icon: '👤' },
+        { id: 'home', label: t.tabJobs, icon: 'briefcase' },
+        { id: 'profile', label: t.tabProfile, icon: 'user' },
       ]
     : [
-        { id: 'home', label: t.tabWorkers, icon: '🔍' },
-        { id: 'post', label: t.tabPost, icon: '➕' },
-        { id: 'profile', label: t.tabProfile, icon: '👤' },
+        { id: 'home', label: t.tabWorkers, icon: 'home' },
+        { id: 'post', label: t.tabPost, icon: 'plus-square' },
+        { id: 'profile', label: t.tabProfile, icon: 'user' },
       ];
 
   return (
@@ -111,8 +112,10 @@ function Root() {
       <SafeAreaView edges={['bottom']} style={styles.tabBar}>
         {tabs.map((t) => (
           <Pressable key={t.id} style={styles.tab} onPress={() => setTab(t.id)}>
-            <Text style={{ fontSize: 22, opacity: tab === t.id ? 1 : 0.5 }}>{t.icon}</Text>
-            <Text style={[styles.tabLabel, tab === t.id && { color: colors.primaryDark }]}>{t.label}</Text>
+            <View style={[styles.tabInner, tab === t.id && styles.tabActive]}>
+              <Feather name={t.icon} size={21} color={tab === t.id ? colors.primaryDark : colors.muted} />
+              <Text style={[styles.tabLabel, tab === t.id && { color: colors.primaryDark }]}>{t.label}</Text>
+            </View>
           </Pressable>
         ))}
       </SafeAreaView>
@@ -121,11 +124,13 @@ function Root() {
 }
 
 const styles = StyleSheet.create({
-  splash: { flex: 1, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  logo: { fontSize: 40, fontWeight: '900', color: colors.dark },
-  banner: { backgroundColor: '#FEF3C7', padding: 10 },
-  bannerText: { color: colors.primaryDark, fontWeight: '600', textAlign: 'center', fontSize: 12 },
-  tabBar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.border },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 8, paddingBottom: 6 },
-  tabLabel: { fontSize: 12, fontWeight: '700', color: colors.muted, marginTop: 2 },
+  splash: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  logo: { fontSize: 44, fontWeight: '800', color: colors.text, letterSpacing: -1.5 },
+  banner: { backgroundColor: colors.yellowSoft, padding: 10 },
+  bannerText: { color: colors.text, fontWeight: '600', textAlign: 'center', fontSize: 12 },
+  tabBar: { flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 8 },
+  tab: { flex: 1, alignItems: 'center', paddingTop: 8, paddingBottom: 4 },
+  tabInner: { alignItems: 'center', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 16 },
+  tabActive: { backgroundColor: colors.greenSoft },
+  tabLabel: { fontSize: 11, fontWeight: '700', color: colors.muted, marginTop: 3 },
 });
