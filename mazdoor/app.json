@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Mazdoor",
+    "slug": "mazdoor",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mazdoor.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Mazdoor aap ki location se qareeb mazdoor aur kaam dhoondta hai."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.mazdoor.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Mazdoor aap ki location se qareeb mazdoor aur kaam dhoondta hai."
+        }
+      ]
+    ]
+  }
+}

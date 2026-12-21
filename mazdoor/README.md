@@ -1,0 +1,34 @@
+# 👷 Mazdoor (مزدور)
+
+Uber jaisi app, lekin construction ke mazdooron ke liye. Expo (React Native) par bani hai.
+
+## Features
+**Customer (jinhein kaam karwana hai)**
+- Qareeb ke mazdoor dhoondein — GPS location se
+- Fasla filter: 2 / 5 / 10 / 25 / 50 km
+- Skill filter: Labour, Mistri, Electrician, Plumber, Painter, Carpenter, Welder, Tile, Steel fixer
+- "Sirf available" filter, sort by Qareeb / Sasta / Rating
+- List view aur Map view (radius circle ke sath)
+- Mazdoor ko direct Call, WhatsApp, ya raasta (Maps)
+- Kaam post karein aur dekhein kis mazdoor ne haan ki
+
+**Mazdoor**
+- Profile: skill, dihari, tajurba
+- Qareeb posted kaam fasla filter ke sath
+- Kaam qubool karein, customer ko call/WhatsApp
+- Online / Busy toggle, rate update
+
+## iPhone par test karein
+1. iPhone par App Store se **Expo Go** install karein.
+2. Apne computer par:
+   ```bash
+   cd mazdoor
+   npm install
+   npx expo start --tunnel
+   ```
+3. Terminal mein QR code aayega — iPhone ke **Camera** se scan karein, Expo Go mein app khul jayegi.
+
+## Note
+Yeh abhi test version hai: data phone par (AsyncStorage) save hota hai aur aap ki location ke qareeb
+demo mazdoor aur kaam dikhaye jate hain. Asli users ke liye backend (Firebase / Supabase) lagana hoga —
+sirf `src/data/store.ts` ki functions badalni hongi.
