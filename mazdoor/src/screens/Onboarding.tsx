@@ -6,6 +6,7 @@ import { LatLng } from '../data/geo';
 import { SKILLS, SkillId, skillName } from '../data/skills';
 import LangToggle from '../components/LangToggle';
 import { useT } from '../i18n';
+import { cleanPhoneInput, isValidPkMobile } from '../data/phone';
 import { Profile, Role, saveProfile, uid, upsertWorker } from '../data/store';
 import { colors, radius } from '../theme';
 
@@ -20,8 +21,8 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
 
   const submit = async () => {
     if (!name.trim()) return Alert.alert(t.errName);
-    if (!/^0?3\d{9}$/.test(phone.replace(/\D/g, ''))) return Alert.alert(t.errPhone);
-    const profile: Profile = { role: role!, name: name.trim(), phone: phone.replace(/\D/g, '') };
+    if (!isValidPkMobile(phone)) return Alert.alert(t.errPhone);
+    const profile: Profile = { role: role!, name: name.trim(), phone };
     if (role === 'worker') {
       if (!coords) return Alert.alert(t.errLocation);
       const id = uid();
@@ -77,7 +78,14 @@ export default function Onboarding({ coords, onDone }: { coords: LatLng | null; 
           </Pressable>
           <Text style={styles.h1}>{role === 'worker' ? t.createWorkerProfile : t.yourDetails}</Text>
           <Field label={t.name} value={name} onChangeText={setName} placeholder="Muhammad Ali" />
-          <Field label={t.mobile} value={phone} onChangeText={setPhone} placeholder="03001234567" keyboardType="phone-pad" />
+          <Field
+            label={t.mobile}
+            value={phone}
+            onChangeText={(v) => setPhone(cleanPhoneInput(v))}
+            placeholder="03001234567"
+            keyboardType="number-pad"
+            maxLength={11}
+          />
           {role === 'worker' && (
             <>
               <Text style={styles.label}>{t.yourSkill}</Text>

@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
-import WorkersMap from '../components/WorkersMap';
+import SafeMap from '../components/SafeMap';
 import WorkVideo from '../components/WorkVideo';
 import { Button, Card, Chip, ChipRow } from '../components/ui';
 import { callNumber, openDirections, whatsapp } from '../components/contact';
@@ -112,7 +112,7 @@ export default function FindWorkers({ coords, place }: { coords: LatLng; place: 
           renderItem={({ item }) => <WorkerCard w={item} onPress={() => setSelected(item)} />}
         />
       ) : (
-        <WorkersMap center={coords} radiusKm={radiusKm} workers={rows} onSelect={setSelected} />
+        <SafeMap center={coords} radiusKm={radiusKm} workers={rows} onSelect={setSelected} />
       )}
 
       <WorkerSheet w={selected} onClose={() => setSelected(null)} />

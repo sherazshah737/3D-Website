@@ -37,3 +37,9 @@ App English aur Roman Urdu dono mein hai (default English). Pehli screen ya Prof
 Yeh abhi test version hai: data phone par (AsyncStorage) save hota hai aur aap ki location ke qareeb
 demo mazdoor aur kaam dikhaye jate hain. Asli users ke liye backend (Firebase / Supabase) lagana hoga —
 sirf `src/data/store.ts` ki functions badalni hongi.
+
+## Map ke baare mein
+- `react-native-maps` ka version **1.29.11** hi rakhein (Expo SDK 58 ke sath yahi match karta hai). Purana 1.20.1
+  iPhone par `AIRMap` dhoondta hai aur "View config not found for component 'AIRMap'" crash deta hai.
+- Expo Snack 1.29.11 ko build nahi kar pata, is liye Snack link mein asli map ki jagah **radar view** hai.
+- Agar kisi wajah se native map load na ho, app crash nahi hoti: `SafeMap` khud radar view dikha deta hai.

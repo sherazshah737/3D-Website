@@ -42,7 +42,7 @@ const en = {
   experience: 'Experience (years)',
   start: 'Get started',
   errName: 'Please enter your name',
-  errPhone: 'Enter a valid mobile number (03XXXXXXXXX)',
+  errPhone: 'Enter an 11-digit mobile number starting with 03 (03XXXXXXXXX)',
   errLocation: 'Getting your location, please wait',
 
   // find workers
@@ -179,7 +179,7 @@ const ur: Dict = {
   experience: 'Tajurba (saal)',
   start: 'Shuru karein',
   errName: 'Naam likhein',
-  errPhone: 'Sahi mobile number likhein (03XXXXXXXXX)',
+  errPhone: '03 se shuru hone wala 11 digit ka mobile number likhein (03XXXXXXXXX)',
   errLocation: 'Location mil rahi hai, thora intezar karein',
 
   nearbyWorkers: 'Qareeb mazdoor',
